@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="app-token" content="__APP_TOKEN__">
   <meta name="color-scheme" content="light dark">
-  <title>Pentest App v2 - Authorized Local Audit</title>
+  <title>Pentest App v2.1.0 - Authorized Local Audit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
   <script src="/theme.js"></script>
@@ -21,7 +21,7 @@
       </a>
       <div class="brand-copy">
         <p class="eyebrow" data-i18n="header.eyebrow">Local defensive tool</p>
-        <h1><span data-i18n="header.title">Pentest App</span> <span class="version">v2</span></h1>
+        <h1><span data-i18n="header.title">Pentest App</span> <span class="version">v2.1.0</span></h1>
         <p class="subtitle" data-i18n="header.subtitle">76-check authorized audit: 33 automatic modules, 42 manual cards, and J2 as TIDAK BISA DIUJI. No AI, no external service calls.</p>
       </div>
     </div>
@@ -44,6 +44,22 @@
   </header>
 
   <main class="container">
+    <nav class="tabs" role="tablist" aria-label="Workflow" data-i18n-aria="tabs.label">
+      <button type="button" class="tab-btn active" id="tab-btn-target" role="tab" aria-selected="true" aria-controls="tab-target" data-tab="target" tabindex="0">
+        <span class="tab-num">1</span><span data-i18n="tabs.target">Target</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-plan" role="tab" aria-selected="false" aria-controls="tab-plan" data-tab="plan" tabindex="-1">
+        <span class="tab-num">2</span><span data-i18n="tabs.plan">Plan</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-results" role="tab" aria-selected="false" aria-controls="tab-results" data-tab="results" tabindex="-1">
+        <span class="tab-num">3</span><span data-i18n="tabs.results">Results</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-btn-schedules" role="tab" aria-selected="false" aria-controls="tab-schedules" data-tab="schedules" tabindex="-1">
+        <span class="tab-num">4</span><span data-i18n="tabs.schedules">Schedules</span>
+      </button>
+    </nav>
+
+    <div class="tab-panel" id="tab-target" role="tabpanel" aria-labelledby="tab-btn-target">
     <section class="card" id="scope-card">
       <div class="card-head">
         <div>
@@ -208,7 +224,9 @@
         </div>
       </form>
     </section>
+    </div>
 
+    <div class="tab-panel" id="tab-schedules" role="tabpanel" aria-labelledby="tab-btn-schedules" hidden>
     <section class="card" id="schedule-card">
       <div class="card-head">
         <div>
@@ -279,7 +297,15 @@
         <div id="schedule-list"></div>
       </div>
     </section>
+    </div>
 
+    <div class="tab-panel" id="tab-plan" role="tabpanel" aria-labelledby="tab-btn-plan" hidden>
+    <section class="card" id="plan-empty">
+      <div class="card-body">
+        <h2 data-i18n="plan.emptyTitle">No plan yet</h2>
+        <p class="hint" data-i18n="plan.emptyHint">Validate the scope on the Target tab to build a plan. Nothing runs until you approve it.</p>
+      </div>
+    </section>
     <section class="card" id="plan-card" hidden>
       <div class="card-head">
         <div>
@@ -309,7 +335,15 @@
         </div>
       </div>
     </section>
+    </div>
 
+    <div class="tab-panel" id="tab-results" role="tabpanel" aria-labelledby="tab-btn-results" hidden>
+    <section class="card" id="results-empty">
+      <div class="card-body">
+        <h2 data-i18n="resultsEmpty.title">No job results yet</h2>
+        <p class="hint" data-i18n="resultsEmpty.hint">Validate a scope and approve the plan. Coverage, manual checks, findings, and artifacts appear here after the job is approved.</p>
+      </div>
+    </section>
     <section class="card" id="job-card" hidden>
       <div class="card-head">
         <div>
@@ -454,6 +488,7 @@
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="container">

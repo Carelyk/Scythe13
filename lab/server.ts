@@ -66,54 +66,6 @@ const VULNERABLE_APP_EXTRA = `
     if (output && event.data) output.innerHTML = String(event.data);
   });
 })();
-
-/*
- * Concrete attack surfaces for WAF classifier tests:
- * - 403 zone denial (plain fail)
- * - Cloudflare Splash challenge (HTML Workers/Captcha)
- * - HTML-ized 429 with Retry-After (unauthenticated rate-locked page)
- * These fixtures are only useful in vulnerable mode and are not part of
- * the hardened server output.
- */
-
-if (vulnerable) {
-  // Plain 403 zone denial
-  if (pathname === '/zone-fail') {
-    return makeResponse(request, 403, 'Forbidden: Zone Access Denied', 'text/plain; charset=utf-8', {});
-  }
-
-  // Cloudflare style Splash (HTML Workers/Captcha)
-  if (pathname === '/cf-splash') {
-    const html = [
-      '<html><head><title>Just a moment...</title>',
-      '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">',
-      '<style>body{font-family:sans-serif;text-align:center;padding:50px;}h1{font-size:36px;}</style>',
-      '</head><body>',
-      '<div id="cf-wrapper"><h1>Just a moment...</h1><p>Please wait while we check your connection.</p>',
-      '<div class="cf-footer">Cloudflare</div></div>',
-      '</body></html>',
-    ].join('\n');
-    return makeResponse(request, 200, html, 'text/html; charset=utf-8', {
-      'Server': 'cloudflare',
-      'Cache-Control': 'max-age=0',
-    });
-  }
-
-  // HTML-ized 429 with Retry-After (unauthenticated rate-locked page)
-  if (pathname === '/cf-429') {
-    const html = [
-      '<html><head><title>429 Too Many Requests</title></head>',
-      '<body><h1>429 Too Many Requests</h1>',
-      '<p>You have made too many requests.</p>',
-      '<p>Retry-After: 3600</p>',
-      '</body></html>',
-    ].join('\n');
-    return makeResponse(request, 429, html, 'text/html; charset=utf-8', {
-      'Retry-After': '3600',
-      'Server': 'cloudflare',
-    });
-  }
-}
 `;
 
 const SYNTHETIC_ACCOUNT_USERNAME = 'lab-tester@example.invalid';
@@ -309,6 +261,49 @@ export function createLabServer(options: LabOptions = {}): LabHandle {
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return makeResponse(request, 405, 'Method Not Allowed\n', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD, OPTIONS' });
+    }
+
+    /*
+     * Concrete attack surfaces for WAF classifier tests. These fixtures are
+     * only available in vulnerable mode and are not part of the hardened
+     * server output.
+     */
+    if (vulnerable) {
+      // Plain 403 zone denial.
+      if (pathname === '/zone-fail') {
+        return makeResponse(request, 403, 'Forbidden: Zone Access Denied', 'text/plain; charset=utf-8', {});
+      }
+
+      // Cloudflare-style challenge/block at HTTP 403.
+      if (pathname === '/cf-splash') {
+        const body = [
+          '<html><head><title>Access denied</title></head>',
+          '<body><h1>Sorry, you have been blocked</h1>',
+          '<p>Cloudflare Ray ID: synthetic-lab-ray</p>',
+          '<p>Please complete the browser check to continue.</p>',
+          '</body></html>',
+        ].join('\n');
+        return makeResponse(request, 403, body, 'text/html; charset=utf-8', {
+          'Server': 'cloudflare',
+          'CF-Mitigated': 'challenge',
+          'CF-Ray': 'synthetic-lab-ray',
+        });
+      }
+
+      // HTML-ized 429 with Retry-After (unauthenticated rate-locked page).
+      if (pathname === '/cf-429') {
+        const body = [
+          '<html><head><title>429 Too Many Requests</title></head>',
+          '<body><h1>429 Too Many Requests</h1>',
+          '<p>You have made too many requests.</p>',
+          '<p>Retry-After: 3600</p>',
+          '</body></html>',
+        ].join('\n');
+        return makeResponse(request, 429, body, 'text/html; charset=utf-8', {
+          'Retry-After': '3600',
+          'Server': 'cloudflare',
+        });
+      }
     }
 
     // A2 / L5 legacy paths.

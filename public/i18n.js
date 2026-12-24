@@ -2,7 +2,14 @@
   'use strict';
 
   var en = {
-    meta: { title: 'Pentest App v2 - Authorized Local Audit' },
+    meta: { title: 'Pentest App v2.1.0 - Authorized Local Audit' },
+    tabs: {
+      label: 'Workflow tabs',
+      target: 'Target',
+      plan: 'Plan',
+      results: 'Results',
+      schedules: 'Schedules',
+    },
     header: {
       eyebrow: 'Local defensive tool',
       title: 'Pentest App',
@@ -92,6 +99,8 @@
       awaiting: 'Awaiting approval',
       approved: 'Approved',
       plannedChecks: 'Planned checks (76 total)',
+      emptyTitle: 'No plan yet',
+      emptyHint: 'Validate the scope on the Target tab to build a plan. Nothing runs until you approve it.',
       colId: 'ID', colCategory: 'Category', colTestPoint: 'Test point', colMethod: 'Method',
       colAutomation: 'Automation', colPlanned: 'Planned', colPlanReason: 'Reason',
       approve: 'Approve and start job', approving: 'Starting job...', discard: 'Discard draft',
@@ -107,6 +116,10 @@
       yes: 'yes', no: 'no', none: 'none',
       approvedNotice: 'Plan approved. The job is now running under the declared limits.',
       discardedNotice: 'Draft discarded locally. No requests were sent.',
+    },
+    resultsEmpty: {
+      title: 'No job results yet',
+      hint: 'Validate a scope and approve the plan. Coverage, manual checks, findings, and artifacts appear here after the job is approved.',
     },
     job: {
       title: '3. Job progress and artifacts',
@@ -214,7 +227,14 @@
   };
 
   var id = {
-    meta: { title: 'Aplikasi Pentest v2 - Audit Lokal Terotorisasi' },
+    meta: { title: 'Aplikasi Pentest v2.1.0 - Audit Lokal Terotorisasi' },
+    tabs: {
+      label: 'Tab alur kerja',
+      target: 'Target',
+      plan: 'Rencana',
+      results: 'Hasil',
+      schedules: 'Jadwal',
+    },
     header: {
       eyebrow: 'Alat defensif lokal',
       title: 'Aplikasi Pentest',
@@ -304,6 +324,8 @@
       awaiting: 'Menunggu persetujuan',
       approved: 'Disetujui',
       plannedChecks: 'Pemeriksaan yang direncanakan (76 total)',
+      emptyTitle: 'Belum ada rencana',
+      emptyHint: 'Validasi ruang lingkup di tab Target untuk menyusun rencana. Tidak ada yang berjalan sebelum Anda menyetujuinya.',
       colId: 'ID', colCategory: 'Kategori', colTestPoint: 'Titik uji', colMethod: 'Metode',
       colAutomation: 'Otomasi', colPlanned: 'Rencana', colPlanReason: 'Alasan',
       approve: 'Setujui dan mulai job', approving: 'Memulai job...', discard: 'Buang draf',
@@ -319,6 +341,10 @@
       yes: 'ya', no: 'tidak', none: 'tidak ada',
       approvedNotice: 'Rencana disetujui. Job berjalan sesuai batas yang dinyatakan.',
       discardedNotice: 'Draf dibuang secara lokal. Tidak ada request yang dikirim.',
+    },
+    resultsEmpty: {
+      title: 'Belum ada hasil job',
+      hint: 'Validasi ruang lingkup dan setujui rencana. Cakupan, pemeriksaan manual, temuan, dan artefak muncul di sini setelah job disetujui.',
     },
     job: {
       title: '3. Progres job dan artefak',

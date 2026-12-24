@@ -1,4 +1,4 @@
-# pentest-app v2
+# pentest-app v2.1.0
 
 Local, authorized, deterministic pentest helper built with Bun and TypeScript. It has zero npm dependencies, makes no AI or external model calls, and binds the UI and API to `127.0.0.1` only.
 
@@ -8,7 +8,15 @@ Version 2 implements the full 76-check catalog:
 - 42 manual checks recorded by a human reviewer
 - 1 impossible check (`J2`) that stays `TIDAK BISA DIUJI` until F1 or F2 confirms a users-table dump
 
-It also includes the OrcaPod v1 additions: domain ownership proof, finding lifecycle, per-finding fix prompts, and a hash manifest.
+It also includes the OrcaPod v1 additions (domain ownership proof, finding lifecycle, per-finding fix prompts), plus the 2.1.0 release features:
+
+- **Four-tab UI:** Target, Plan (Rencana), Results (Hasil), and Schedules (Jadwal). The scope form lives on Target, the plan and explicit approval on Plan, job progress/coverage/manual checks/findings/artifacts on Results, and schedule management on Schedules. English and Indonesian labels are both available.
+- **Ed25519 signed evidence:** every manifest, schedule index, schedule metadata file, and schedule restart registry is signed with the active local key. A trust store keeps old public keys verifiable after rotation.
+- **Standalone verification bundle:** every job folder includes `verify-manifest.mjs`, `SHA256SUMS`, and `verification/` so a bundle can be verified without this app, this repository, or Bun installed.
+- **Runtime and authorization metadata:** manifests record app version, build SHA-256, Bun/Node/browser/OS runtime details, the recorded authorization declaration, retention state, and WAF observations.
+- **Signing key lifecycle:** `GET /api/signing`, `POST /api/signing/create`, and `POST /api/signing/rotate`, with `GET /api/jobs/<id>/verify`, `POST /api/jobs/<id>/sign`, and `GET /api/jobs/<id>/verification-package`.
+
+`package.json` is the single version source. `src/version.ts` reads it at startup and rejects invalid or mismatched versions in outgoing artifacts.
 
 Coverage statuses are only `TEMUAN`, `BERSIH`, and `TIDAK BISA DIUJI`. Manual checks that have not been reviewed yet use `Belum` and are counted separately. `BERSIH` means the listed check and method ran and did not meet the finding criterion at that time. It is not a claim that the asset is secure.
 
@@ -57,6 +65,24 @@ Run the full test suite:
 cd C:\Users\User\Downloads\.LOMBA\pentest-app
 bun test
 ```
+
+The current suite has 108 tests across 11 files. It covers the catalog and registry gate, scope, pinned transport and SSRF rules, every automatic check module, job flow, API and UI assets, ownership proof, folder audit, headless browser checks, sealed accounts, scheduling, signing, and standalone verification.
+
+## Rollback checkpoint
+
+A git checkpoint tag `pre-ui-v2` marks the baseline before the 2.1.0 UI restructure. To roll the tracked working tree and index back to that checkpoint with one command (this discards local tracked changes made after the tag):
+
+```powershell
+git restore --source=pre-ui-v2 --staged --worktree .
+```
+
+To move the whole checkout to the tagged commit instead of only restoring files:
+
+```powershell
+git switch --detach pre-ui-v2
+```
+
+Return from the detached checkout with `git switch -`. Rollback does not delete untracked scratch files outside the repository.
 
 ## Coverage model
 
@@ -150,11 +176,11 @@ Stage 2 adds headless browser checks for F5, K1, K2, and K3. The transport lives
 - Schedules support `once`, `daily`, `weekly`, and `monthly` frequencies. Each schedule declares `windowStart`, `windowEnd` (24-hour `HH:MM`, overnight windows allowed), and `maxDurationSeconds`; a run that exceeds the maximum duration is stopped with reason `Schedule maximum duration reached`.
 - A background tick every 15 seconds evaluates due schedules. Deterministic tests call `tickSchedules(now)` directly or `POST /api/schedules/tick`.
 - If the previous job from the same schedule is still running, or the tick falls outside the declared time window, the run is recorded with status `skipped` and a concrete reason instead of overlapping or running silently.
-- Every run is a normal job with its own archive folder `<outputDir>/<jobId>`. Each schedule writes a comparable index at `<outputDir>/.schedules/<scheduleId>/index.json` containing run status, archive folder, counts, and finding lifecycle statuses, plus restart metadata at `<outputDir>/.schedules/<scheduleId>/schedule.json`. Both files are explicitly marked as not cryptographically signed.
+- Every run is a normal job with its own archive folder `<outputDir>/<jobId>`. Each schedule writes a comparable index at `<outputDir>/.schedules/<scheduleId>/index.json` containing run status, archive folder, counts, and finding lifecycle statuses, plus restart metadata at `<outputDir>/.schedules/<scheduleId>/schedule.json`. Both files and the restart registry are Ed25519 signed with the active local key; a schedule whose signature is invalid or whose key is not trusted is skipped on load with a recorded schedule load issue.
 - Schedules are saved to disk and reloaded at startup. A registry file is stored at `%LOCALAPPDATA%\pentest-app\schedules.json` by default (override with `PENTEST_APP_STATE_DIR`, the `scheduleStoreFile` server option, or the `JobManager` option). The persisted schedule scope contains the opaque `accountId` only, never `accountUsername`, `accountPassword`, or `jwtToken`. Sealed account ciphertext and the sealed JWT remain memory-only: after a restart a schedule that needs either one records a `skipped` run with a concrete reason instead of running with a silently reduced secret set. Corrupt or missing schedule files are skipped without crashing startup.
 - Because each run has a distinct job id and shares `<outputDir>/lifecycle.json`, a finding that reached `TERVERIFIKASI` in one run becomes `DIBUKA_LAGI` when it recurs in the next scheduled run. The mandatory test runs two consecutive schedule slots to verify this transition.
-- API routes: `POST /api/schedules`, `GET /api/schedules`, `GET /api/schedules/<id>`, `POST /api/schedules/tick`.
-- The page UI includes a schedule card that reuses the scope form above: it can create once, daily, weekly, or monthly schedules, list schedules with their recent runs, and trigger a due check immediately. Raw test-account fields entered in the scope form are sealed before the schedule is created, and only the opaque account id and label are kept in the schedule; the schedule API, index file, schedule file, and restart registry contain no raw credentials or JWT plaintext.
+- API routes: `POST /api/schedules`, `GET /api/schedules`, `GET /api/schedules/<id>`, `PUT` or `PATCH /api/schedules/<id>`, `DELETE /api/schedules/<id>`, `POST /api/schedules/tick`.
+- The Schedules (Jadwal) tab includes a schedule card that reuses the scope form from the Target tab: it can create once, daily, weekly, or monthly schedules, list schedules with their recent runs, and trigger a due check immediately. Raw test-account fields entered in the scope form are sealed before the schedule is created, and only the opaque account id and label are kept in the schedule; the schedule API, index file, schedule file, and restart registry contain no raw credentials or JWT plaintext.
 
 ## Folder audit
 
@@ -208,9 +234,23 @@ Use an absolute folder path as the target. The audit is read-only and bounded:
 - `GET /api/jobs/<id>/fix-prompts` returns `{ jobId, prompts, combined }`.
 - Prompt content includes lifecycle status, redacted evidence, root cause, where to look, suggested remediation, and retest steps. Guidance comes from `catalog/guidance.json` and optional manual `Suggested Fix` text.
 
-### Manifest
+### Manifest, signing, and standalone verification
 
-`<jobDir>/manifest.json` records SHA-256 hashes of the report, job, findings, request log, fix prompts, and catalog inputs, plus start and end times, checks run, `TIDAK BISA DIUJI` reasons, and manual pending IDs. It sets `signature: null` and `signatureAlgorithm: null` and states that the manifest is not cryptographically signed. No Ed25519 key exists or is claimed.
+`<jobDir>/manifest.json` (manifest version 2) records SHA-256 hashes of every bundle file, hash trees for `fix-prompts/`, `catalog/`, and `verification/`, `SHA256SUMS` consistency, start and end times, checks run, `TIDAK BISA DIUJI` reasons, manual pending IDs, runtime metadata, authorization and retention state, WAF observations, and verification metadata.
+
+- **Signing:** manifests are signed with Ed25519 using a key stored under `<stateDir>/keys/signing-key.json` (`%LOCALAPPDATA%\pentest-app` by default, override with `PENTEST_APP_STATE_DIR`). The public key and key id are recorded in the signature envelope and in `verification/`.
+- **Trust store:** `<stateDir>/keys/trust-store.json` records trusted public keys. The app verifies bundles against the trust store, so replacing the bundle's own public key or re-signing with an unknown key fails verification. Rotation (`POST /api/signing/rotate`) retires the previous key in the trust store while keeping old manifests verifiable; old manifests are not automatically re-signed.
+- **Key loss:** auto-creation happens only on a brand-new state directory. If the private key file disappears while trusted keys are already recorded, the app treats the key as lost: new jobs are written unsigned (`signed: false`, no signature fields) until `POST /api/signing/create` or `POST /api/signing/rotate` installs a new key. `POST /api/jobs/<id>/sign` can explicitly sign an existing bundle without rewriting its report, findings, or `job.json`, and refuses if the files no longer match the manifest hashes.
+- **API:** `GET /api/signing`, `POST /api/signing/create`, `POST /api/signing/rotate`, `GET /api/jobs/<id>/verify`, `POST /api/jobs/<id>/sign`, and `GET /api/jobs/<id>/verification-package`.
+- **Standalone verifier:** every bundle contains `verify-manifest.mjs` (Node.js built-ins only, no Bun, no repository, no npm packages) and `SHA256SUMS`, plus `verification/README.md`, `verification/public-key.pem`, and `verification/key-id.txt` when signed. Copy the bundle anywhere and run:
+
+  ```powershell
+  node verify-manifest.mjs
+  ```
+
+  Or point it at the folder: `node verify-manifest.mjs <bundle folder>`. Exit code 0 and `RESULT: VALID` mean the Ed25519 signature is valid, every listed hash matches, hash trees match, `SHA256SUMS` matches, and no unlisted file exists. By default the verifier uses `verification/public-key.pem` inside the bundle as its trust anchor; `--public-key <pemFile>` overrides it and `--json` prints machine-readable results.
+- **Manual procedure without the verifier script:** `SHA256SUMS` follows standard `sha256sum` format. From the bundle folder run `sha256sum -c SHA256SUMS` (Linux, macOS, Git Bash), or in PowerShell run `Get-Content SHA256SUMS | ForEach-Object { $h,$f = $_ -split "  ",2; $a = (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower(); if ($a -ne $h) { Write-Output "MISMATCH $f" } }`. Then compare each `manifest.json` `hashes` entry with the computed SHA-256 of that file. `manifest.json` itself is covered by the Ed25519 signature, not by its own `hashes` map.
+- **Threat model:** the exact limitation sentence stored in `verification/README.md`, the manifest note, the API metadata, and the report `## Limitations` section is: "This signature only proves that files did not change since signing; it does not prove that the same user could not re-sign them, because the private key sits in a user-writable directory."
 
 ## Artifacts
 
@@ -222,9 +262,14 @@ Each job writes under `<outputDir>/<jobId>/`:
 | `findings.md` | Progress and findings log, updated as the job runs |
 | `report.md` | Final or current report export |
 | `request-log.jsonl` | One redacted JSON line per request, redirect hop, browser navigation or subresource (`source: "browser"`), or TLS handshake |
-| `manifest.json` | Hash manifest, timestamps, checks run, impossible/manual-pending lists |
+| `manifest.json` | Signed hash manifest (version 2), timestamps, runtime/authorization/retention metadata, checks run, impossible/manual-pending lists, WAF summary, verification metadata |
+| `SHA256SUMS` | Standard `sha256sum` lines for every bundle file except `manifest.json` and itself |
+| `verify-manifest.mjs` | Standalone verifier using Node.js built-ins only |
+| `verification/README.md` | Standalone verification and manual `sha256sum` instructions, plus the signature threat model |
+| `verification/public-key.pem`, `verification/key-id.txt` | Public key and key id for the signing key when the manifest is signed; absent for unsigned bundles |
 | `fix-prompts.md` | Combined fix prompts for current findings |
 | `fix-prompts/<findingId>.md` | One fix prompt per finding |
+| `catalog/checks.json`, `paths.json`, `dependency-baseline.json`, `guidance.json` | Exact catalog inputs used for this job, copied into the bundle so it can be re-checked later |
 
 Report findings follow the required format: Title, Asset, Weakness, Severity, Summary, Steps to Reproduce, Impact, Evidence, Suggested Fix, and Not Tested. Unproven observations are listed under `Belum terbukti`.
 
@@ -246,8 +291,9 @@ Lab expectations used by the tests:
 Stage 3 and Stage 4 are implemented and covered by the test suite. Remaining limits:
 
 - Schedule metadata and run history are persisted to disk, but sealed accounts and sealed JWTs are held in memory only. After a restart, seal the account again and create a new schedule when the run needs those secrets.
-- The page UI covers creating and listing schedules and checking due schedules now. There is no edit or delete control for schedules yet, and a schedule always uses the values currently present in the scope form when it is created.
+- The page UI covers creating and listing schedules and checking due schedules now. There is no edit or delete control for schedules in the UI yet (the API supports `PUT`/`PATCH` and `DELETE /api/schedules/<id>`), and a schedule always uses the values currently present in the scope form when it is created.
 - A recurring schedule with a sealed account keeps that account ciphertext across runs in the same process; it is still lost on restart.
+- Evidence signing and schedule signing use a private key in a user-writable local state directory. The signature proves integrity since signing, not that the same local user could not re-sign changed files. The full threat model sentence is stated in the manifest section above.
 
 Current limits:
 
@@ -276,8 +322,13 @@ Current limits:
 | `src/jobManager.ts` | Draft, approve, run, stop, resume, request layer, sealed account vault, schedules, manual/retest/lifecycle actions |
 | `src/schedule.ts` | Schedule frequency validation, time window checks, next-run computation |
 | `src/checks/` | 33 automatic check IDs from 32 module definitions plus bounded folder audit |
-| `src/coverage.ts`, `src/report.ts`, `src/lifecycle.ts`, `src/artifacts.ts`, `src/redact.ts` | Coverage, findings, report, fix prompts, artifact writes, redaction |
+| `src/signing.ts` | Ed25519 signing key lifecycle, trust store, canonical JSON signing/verification, threat-model sentence |
+| `src/runtime.ts` | Runtime metadata (app version, build SHA-256, Bun/Node/browser/OS) recorded in manifests |
+| `src/version.ts` | Reads and validates the single version source `package.json` |
+| `src/coverage.ts`, `src/report.ts`, `src/lifecycle.ts`, `src/artifacts.ts`, `src/redact.ts` | Coverage, findings, report, fix prompts, signed artifact bundles, verification package, redaction |
+| `src/auditContext.ts`, `src/waf.ts` | Per-job audit context and WAF/challenge observation classification |
 | `catalog/` | Single check catalog, paths, dependency baseline, remediation guidance |
 | `lab/` | Synthetic vulnerable/hardened lab and self-signed TLS certificate |
-| `public/` | Local single-page UI, themes, i18n, favicon |
-| `tests/` | Catalog, scope, transport/SSRF, check modules, job flow, API, ownership, folder audit, headless browser, sealed accounts, scheduling |
+| `public/` | Four-tab local UI (Target, Plan, Results, Schedules), themes, i18n, favicon |
+| `tools/verify-manifest.mjs` | Standalone Node.js bundle verifier copied into each signed evidence bundle |
+| `tests/` | Catalog, scope, transport/SSRF, check modules, job flow, API, ownership, folder audit, headless browser, sealed accounts, scheduling, signing, standalone verification |

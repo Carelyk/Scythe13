@@ -44,6 +44,24 @@ const ACTION_BUTTON_IDS = [
   'schedule-refresh-btn',
 ];
 
+const TAB_NAMES = ['target', 'plan', 'results', 'schedules'];
+let currentTab = 'target';
+
+function switchTab(name) {
+  if (!TAB_NAMES.includes(name)) return;
+  currentTab = name;
+  for (const candidate of TAB_NAMES) {
+    const panel = byId(`tab-${candidate}`);
+    if (panel) panel.hidden = candidate !== name;
+    const button = byId(`tab-btn-${candidate}`);
+    if (!button) continue;
+    const active = candidate === name;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', active ? 'true' : 'false');
+    button.setAttribute('tabindex', active ? '0' : '-1');
+  }
+}
+
 function readLanguage() {
   if (!I18N) return 'en';
   const name = `${I18N.cookieName}=`;
@@ -605,6 +623,7 @@ function renderPlan(job) {
       ]),
     );
   }
+  byId('plan-empty').hidden = true;
   byId('plan-card').hidden = false;
   if (!busy) {
     byId('approve-btn').disabled = false;
@@ -625,10 +644,12 @@ function hideJobViews() {
   ]) {
     byId(id).hidden = true;
   }
+  byId('results-empty').hidden = false;
 }
 
 function renderJob(payload) {
   const job = payload.job;
+  byId('results-empty').hidden = true;
   byId('job-card').hidden = false;
   const pill = byId('job-status');
   pill.textContent = statusLabel(job.status);
@@ -1496,6 +1517,7 @@ form.addEventListener('submit', async (event) => {
     hideJobViews();
     renderPlan(draftJob);
     setNoticeKey('scope.passed', undefined, false);
+    switchTab('plan');
     byId('plan-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (error) {
     showError(error);
@@ -1515,6 +1537,7 @@ byId('reset-btn').addEventListener('click', () => {
   updateLoginWarning();
   draftJob = null;
   byId('plan-card').hidden = true;
+  byId('plan-empty').hidden = false;
   setNoticeKey('scope.resetNotice', undefined, false);
   refreshControlState();
 });
@@ -1523,6 +1546,7 @@ byId('discard-btn').addEventListener('click', () => {
   if (busy) return;
   draftJob = null;
   byId('plan-card').hidden = true;
+  byId('plan-empty').hidden = false;
   setNoticeKey('plan.discardedNotice', undefined, false);
   refreshControlState();
 });
@@ -1540,7 +1564,9 @@ byId('approve-btn').addEventListener('click', async () => {
     sessionStorage.setItem(JOB_KEY, jobId);
     byId('plan-state').textContent = t('plan.approved');
     byId('plan-card').hidden = true;
+    byId('plan-empty').hidden = false;
     renderPayload(payload);
+    switchTab('results');
     setNoticeKey('plan.approvedNotice', undefined, false);
   } catch (error) {
     showError(error);
@@ -1666,6 +1692,29 @@ byId('schedule-tick-btn').addEventListener('click', async () => {
   }
 });
 
+const tabList = document.querySelector('.tabs');
+if (tabList) {
+  tabList.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-tab]') : null;
+    if (!target) return;
+    switchTab(target.getAttribute('data-tab'));
+  });
+  tabList.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = TAB_NAMES.indexOf(currentTab);
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % TAB_NAMES.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + TAB_NAMES.length) % TAB_NAMES.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = TAB_NAMES.length - 1;
+    const nextName = TAB_NAMES[nextIndex];
+    switchTab(nextName);
+    const nextButton = byId(`tab-btn-${nextName}`);
+    if (nextButton) nextButton.focus();
+  });
+}
+
 const themeToggle = byId('theme-toggle');
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
@@ -1712,6 +1761,7 @@ async function init() {
     const payload = await res.json();
     lastPayload = payload;
     renderPayload(payload);
+    switchTab('results');
     if (payload.job.status === 'running') schedulePoll();
   } catch (error) {
     currentJobId = null;
