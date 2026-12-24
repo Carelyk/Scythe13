@@ -1813,3 +1813,673 @@ main[aria-busy='true'] {
     position: static;
   }
 }
+
+/* SCYTHE entry gate and secure boot screen */
+:root {
+  --scythe-bg: #040704;
+  --scythe-bg-soft: #08100a;
+  --scythe-lime: #b8ff3d;
+  --scythe-lime-bright: #ccff5a;
+  --scythe-lime-dim: rgba(184, 255, 61, 0.56);
+  --scythe-lime-faint: rgba(184, 255, 61, 0.16);
+  --scythe-white: #f3f9e8;
+  --scythe-red: #ff5656;
+  --scythe-amber: #ffc857;
+  --scythe-display: 'Rockwell', 'Roboto Slab', 'Bookman Old Style', Georgia, 'Times New Roman', serif;
+  --scythe-mono: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+}
+
+.scythe-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.landing-screen,
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  background: var(--scythe-bg);
+  color: var(--scythe-lime);
+  font-family: var(--scythe-mono);
+  overflow: hidden;
+}
+
+html.gate-landing .landing-screen,
+html.gate-boot .boot-screen {
+  display: flex;
+}
+
+html.gate-landing .app-shell,
+html.gate-boot .app-shell {
+  display: none !important;
+}
+
+html.gate-landing body,
+html.gate-boot body {
+  overflow: hidden;
+}
+
+.landing-screen {
+  align-items: stretch;
+  justify-content: center;
+  padding: clamp(1.5rem, 4.5vh, 2.75rem) clamp(1rem, 4vw, 3.5rem);
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(126, 201, 40, 0.14), transparent 58%),
+    radial-gradient(ellipse at 50% 100%, rgba(126, 201, 40, 0.08), transparent 55%),
+    var(--scythe-bg);
+}
+
+.landing-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.26) 0,
+    rgba(0, 0, 0, 0.26) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.55;
+}
+
+.landing-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 46%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.landing-frame {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: clamp(3.2rem, 8vh, 5.25rem) clamp(1.25rem, 4vw, 4rem);
+  border: 2px solid var(--scythe-lime);
+  box-shadow:
+    0 0 0 1px rgba(184, 255, 61, 0.22),
+    0 0 34px rgba(184, 255, 61, 0.14),
+    inset 0 0 70px rgba(184, 255, 61, 0.06);
+}
+
+.landing-frame::before,
+.landing-frame::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--scythe-lime-dim);
+  pointer-events: none;
+}
+
+.landing-frame::before {
+  top: 12px;
+  left: 12px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.landing-frame::after {
+  right: 12px;
+  bottom: 12px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.landing-roman,
+.landing-wordmark {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  padding: 0 clamp(0.85rem, 2vw, 1.6rem);
+  background: var(--scythe-bg);
+  color: var(--scythe-lime-bright);
+  font-family: var(--scythe-display);
+  font-weight: 900;
+  line-height: 0.92;
+  white-space: nowrap;
+  text-shadow:
+    0 0 22px rgba(184, 255, 61, 0.35),
+    3px 0 0 rgba(184, 255, 61, 0.35);
+}
+
+.landing-roman {
+  top: 0;
+  transform: translate(-50%, -46%);
+  font-size: clamp(2.5rem, 6.2vw, 5rem);
+  letter-spacing: 0.08em;
+}
+
+.landing-wordmark {
+  bottom: 0;
+  transform: translate(-50%, 42%);
+  font-size: clamp(2.25rem, 7vw, 5.4rem);
+  letter-spacing: clamp(0.08em, 0.8vw, 0.16em);
+}
+
+.landing-kicker {
+  position: absolute;
+  top: clamp(1rem, 2.4vh, 1.65rem);
+  left: clamp(1rem, 2.2vw, 1.9rem);
+  z-index: 3;
+  margin: 0;
+  color: var(--scythe-lime-dim);
+  font-size: clamp(0.58rem, 0.82vw, 0.72rem);
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+}
+
+.landing-meta {
+  position: absolute;
+  bottom: clamp(1rem, 2.4vh, 1.65rem);
+  z-index: 3;
+  margin: 0;
+  color: rgba(184, 255, 61, 0.48);
+  font-size: clamp(0.54rem, 0.75vw, 0.68rem);
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.landing-meta-left {
+  left: clamp(1rem, 2.2vw, 1.9rem);
+}
+
+.landing-meta-right {
+  right: clamp(1rem, 2.2vw, 1.9rem);
+}
+
+.landing-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1.4vh, 0.95rem);
+  margin-top: clamp(0.35rem, 1.8vh, 1.25rem);
+  text-align: center;
+}
+
+.landing-sigil {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(190px, min(48vh, 76vw), 470px);
+  height: clamp(190px, min(48vh, 76vw), 470px);
+}
+
+.landing-matrix {
+  position: absolute;
+  inset: -22%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(184, 255, 61, 0.13) 1px, transparent 1px),
+    linear-gradient(rgba(184, 255, 61, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.55) 42%, transparent 72%);
+}
+
+.landing-reaper {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: 60 / 90;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 0 14px rgba(184, 255, 61, 0.3));
+  animation: scythe-glow 3.4s ease-in-out infinite;
+}
+
+.landing-subtitle {
+  max-width: 36rem;
+  margin: 0;
+  color: rgba(243, 249, 232, 0.8);
+  font-size: clamp(0.68rem, 1vw, 0.84rem);
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.landing-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3rem;
+  margin-top: clamp(0.15rem, 0.8vh, 0.5rem);
+  padding: 0.7rem 1.5rem;
+  border: 2px solid var(--scythe-lime);
+  border-radius: 0;
+  background: var(--scythe-lime);
+  color: #061006;
+  font-family: var(--scythe-mono);
+  font-size: clamp(0.76rem, 1vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 4px rgba(184, 255, 61, 0.1),
+    0 0 26px rgba(184, 255, 61, 0.28);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.landing-enter-btn:hover {
+  background: var(--scythe-lime-bright);
+  box-shadow:
+    0 0 0 5px rgba(184, 255, 61, 0.16),
+    0 0 34px rgba(184, 255, 61, 0.45);
+  transform: translateY(-1px);
+}
+
+.landing-enter-btn:active {
+  transform: translateY(1px);
+}
+
+.landing-enter-btn:focus-visible {
+  outline: 2px solid var(--scythe-lime-bright);
+  outline-offset: 4px;
+}
+
+.landing-enter-arrow {
+  font-size: 1.05em;
+  animation: scythe-nudge 1.4s ease-in-out infinite;
+}
+
+.landing-hint {
+  margin: 0;
+  color: rgba(184, 255, 61, 0.46);
+  font-size: clamp(0.56rem, 0.78vw, 0.68rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boot-screen {
+  align-items: stretch;
+  justify-content: stretch;
+  background: #030604;
+}
+
+.boot-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(184, 255, 61, 0.035) 0,
+      rgba(184, 255, 61, 0.035) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at 50% 42%, rgba(110, 190, 40, 0.12), transparent 55%),
+    radial-gradient(ellipse at 50% 105%, rgba(184, 255, 61, 0.07), transparent 55%);
+}
+
+.boot-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.boot-frame {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: clamp(0.75rem, 2vw, 1.9rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid rgba(184, 255, 61, 0.6);
+  overflow: hidden;
+}
+
+.boot-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--scythe-lime);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.boot-corner::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 9px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 9px no-repeat;
+  color: var(--scythe-lime);
+}
+
+.boot-corner-tl {
+  top: 8px;
+  left: 8px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.boot-corner-tl::after {
+  top: -4px;
+  left: -4px;
+}
+
+.boot-corner-tr {
+  top: 8px;
+  right: 8px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.boot-corner-tr::after {
+  top: -4px;
+  right: -4px;
+}
+
+.boot-corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.boot-corner-bl::after {
+  bottom: -4px;
+  left: -4px;
+}
+
+.boot-corner-br {
+  right: 8px;
+  bottom: 8px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.boot-corner-br::after {
+  right: -4px;
+  bottom: -4px;
+}
+
+.boot-meta {
+  position: absolute;
+  top: clamp(1rem, 2vh, 1.5rem);
+  left: clamp(1rem, 2.2vw, 1.9rem);
+  margin: 0;
+  color: rgba(184, 255, 61, 0.82);
+  font-size: clamp(0.58rem, 0.85vw, 0.76rem);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.boot-abort {
+  position: absolute;
+  right: clamp(1rem, 2.2vw, 1.9rem);
+  bottom: clamp(1rem, 2vh, 1.5rem);
+  margin: 0;
+  color: rgba(184, 255, 61, 0.78);
+  font-size: clamp(0.58rem, 0.85vw, 0.76rem);
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+}
+
+.boot-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.45rem, 1.1vh, 0.85rem);
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+}
+
+.boot-mark {
+  width: clamp(130px, 28vh, 300px);
+  height: clamp(130px, 28vh, 300px);
+  margin-bottom: clamp(0.15rem, 0.9vh, 0.5rem);
+  fill: currentColor;
+  color: var(--scythe-lime-bright);
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 0 18px rgba(184, 255, 61, 0.55));
+}
+
+.boot-title {
+  margin: -0.3rem 0 0;
+  color: var(--scythe-white);
+  font-family: var(--scythe-mono);
+  font-size: clamp(2.35rem, 7.2vw, 5.3rem);
+  font-weight: 800;
+  letter-spacing: clamp(0.08em, 0.9vw, 0.16em);
+  line-height: 0.95;
+  text-shadow:
+    3px 0 0 rgba(184, 255, 61, 0.85),
+    -2px 0 0 rgba(184, 255, 61, 0.55),
+    0 0 26px rgba(184, 255, 61, 0.5);
+}
+
+.boot-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--scythe-white);
+  font-size: clamp(0.7rem, 1.05vw, 0.88rem);
+  letter-spacing: 0.18em;
+}
+
+.scythe-loader {
+  flex: none;
+  width: clamp(1.4rem, 2.4vw, 1.75rem);
+  height: clamp(1.4rem, 2.4vw, 1.75rem);
+  fill: currentColor;
+  color: var(--scythe-lime-bright);
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(184, 255, 61, 0.45));
+}
+
+.scythe-loader-ring {
+  transform-origin: 32px 32px;
+  animation: scythe-spin 2.2s steps(24) infinite;
+}
+
+.boot-checks {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.22rem, 0.6vh, 0.42rem);
+  width: min(100%, 430px);
+  margin: clamp(0.3rem, 1.1vh, 0.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.64rem, 0.92vw, 0.82rem);
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.boot-checks li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.55rem;
+  color: rgba(243, 249, 232, 0.84);
+}
+
+.boot-check-name {
+  color: rgba(243, 249, 232, 0.9);
+  white-space: nowrap;
+}
+
+.boot-dots {
+  min-width: 1rem;
+  height: 0;
+  border-bottom: 2px dotted rgba(184, 255, 61, 0.36);
+  transform: translateY(-0.18em);
+}
+
+.boot-status {
+  min-width: 4.6rem;
+  color: rgba(184, 255, 61, 0.5);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+.boot-checks li[data-state='ok'] .boot-status {
+  color: var(--scythe-lime-bright);
+}
+
+.boot-checks li[data-state='running'] .boot-status {
+  color: var(--scythe-white);
+}
+
+.boot-checks li[data-state='idle'] .boot-status {
+  color: var(--scythe-amber);
+}
+
+.boot-checks li[data-state='fail'] .boot-status {
+  color: var(--scythe-red);
+  text-shadow: 0 0 10px rgba(255, 86, 86, 0.45);
+}
+
+.boot-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 430px);
+  margin-top: clamp(0.35rem, 1.1vh, 0.75rem);
+}
+
+.boot-progress {
+  flex: 1 1 auto;
+  height: clamp(1rem, 1.8vw, 1.2rem);
+  padding: 2px;
+  border: 1px solid rgba(184, 255, 61, 0.75);
+  background: rgba(4, 7, 4, 0.6);
+}
+
+.boot-progress-fill {
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--scythe-lime-bright) 0,
+    var(--scythe-lime-bright) 7px,
+    transparent 7px,
+    transparent 10px
+  );
+  box-shadow: 0 0 12px rgba(184, 255, 61, 0.35);
+  transition: width 120ms linear;
+}
+
+.boot-percent {
+  min-width: 2.8em;
+  color: rgba(184, 255, 61, 0.85);
+  font-size: clamp(0.64rem, 0.92vw, 0.8rem);
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+button.is-loading::before {
+  border-style: dotted;
+  border-width: 2px;
+  animation: spin 900ms steps(12) infinite;
+}
+
+@keyframes scythe-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 14px rgba(184, 255, 61, 0.3));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 22px rgba(184, 255, 61, 0.44));
+  }
+}
+
+@keyframes scythe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scythe-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 720px) {
+  .landing-kicker,
+  .landing-meta {
+    display: none;
+  }
+
+  .landing-frame {
+    padding-inline: 1rem;
+  }
+
+  .landing-roman {
+    font-size: clamp(2rem, 12vw, 3.2rem);
+  }
+
+  .landing-wordmark {
+    font-size: clamp(1.9rem, 12vw, 3.4rem);
+  }
+}
+
+@media (max-height: 640px) {
+  .landing-sigil {
+    width: clamp(120px, 26vh, 200px);
+    height: clamp(120px, 26vh, 200px);
+  }
+
+  .boot-mark {
+    width: clamp(92px, 22vh, 150px);
+    height: clamp(92px, 22vh, 150px);
+  }
+
+  .boot-checks {
+    gap: 0.18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reaper,
+  .landing-enter-arrow,
+  .scythe-loader-ring {
+    animation: none;
+  }
+
+  .boot-progress-fill,
+  .landing-enter-btn {
+    transition: none;
+  }
+}

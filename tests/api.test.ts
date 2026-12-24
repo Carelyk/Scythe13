@@ -145,9 +145,14 @@ describe('local app UI, static assets, and security headers', () => {
     expect(html).toContain('src="/theme.js"');
     expect(html).toContain('src="/i18n.js"');
     expect(html).toContain('src="/app.js"');
+    expect(html).toContain('src="/boot.js"');
     expect(html).toContain('href="/style.css"');
     expect(html).toContain('data-i18n="scope.ownerLabel"');
     expect(html).toContain('id="ownership-prepare-btn"');
+    expect(html).toContain('id="landing-screen"');
+    expect(html).toContain('id="landing-enter-btn"');
+    expect(html).toContain('id="boot-screen"');
+    expect(html).toContain('id="boot-checks"');
     expect(html).not.toContain('handsontable');
     expect(html).not.toContain('https://');
 
@@ -181,6 +186,15 @@ describe('local app UI, static assets, and security headers', () => {
     expect(themeScript.status).toBe(200);
     expect(themeScript.headers.get('content-type')).toContain('javascript');
     expect(await themeScript.text()).toContain('prefers-color-scheme: dark');
+
+    const bootScript = await fetch(`${handle.url}/boot.js`);
+    expect(bootScript.status).toBe(200);
+    expect(bootScript.headers.get('content-type')).toContain('javascript');
+    expect(bootScript.headers.get('content-security-policy')).toBe(CSP);
+    const bootBody = await bootScript.text();
+    expect(bootBody).toContain('sessionStorage');
+    expect(bootBody).toContain('PentestBoot');
+    expect(bootBody).toContain('/api/health');
 
     const i18nScript = await fetch(`${handle.url}/i18n.js`);
     expect(i18nScript.status).toBe(200);
