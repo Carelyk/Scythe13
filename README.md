@@ -1,4 +1,4 @@
-# pentest-app v2.2.0
+# pentest-app v2.3.0
 
 Local, authorized, deterministic pentest helper built with Bun and TypeScript. It has zero npm dependencies, makes no AI or external model calls, and binds the UI and API to `127.0.0.1` only.
 
@@ -8,8 +8,9 @@ Version 2 implements the full 76-check catalog:
 - 42 manual checks recorded by a human reviewer
 - 1 impossible check (`J2`) that stays `TIDAK BISA DIUJI` until F1 or F2 confirms a users-table dump
 
-It also includes the OrcaPod v1 additions (domain ownership proof, finding lifecycle, per-finding fix prompts), plus the 2.1.0 and 2.2.0 release features:
+It also includes the OrcaPod v1 additions (domain ownership proof, finding lifecycle, per-finding fix prompts), plus the 2.1.0, 2.2.0, and 2.3.0 release features:
 
+- **SCYTHE entry gate and pixel hero (2.3.0):** a landing screen with a 60x90 pixel-art reaper rendered from an inline SVG symbol, a one-time boot checklist driven by real `/api/health` results, and a compact loader. Entry and boot state live in `sessionStorage`, so a reload in the same browser session skips the gate; ESC skips the boot checklist. The existing job progress UI, element IDs, handlers, and CSP stay unchanged.
 - **SCYTHE shell (2.2.0):** a 240px sidebar with the SCYTHE brand and numeric badges, a topbar with breadcrumb and version metadata, and a KPI bar on the Results tab. All existing element IDs, handlers, CSP, and behavior are preserved. The prototype state switcher is not included in production.
 - **Four-tab UI:** Target, Plan (Rencana), Results (Hasil), and Schedules (Jadwal). The scope form lives on Target, the plan and explicit approval on Plan, job progress/coverage/manual checks/findings/artifacts on Results, and schedule management on Schedules. English and Indonesian labels are both available.
 - **Ed25519 signed evidence:** every manifest, schedule index, schedule metadata file, and schedule restart registry is signed with the active local key. A trust store keeps old public keys verifiable after rotation.

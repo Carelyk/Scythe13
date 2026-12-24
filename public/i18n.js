@@ -2,7 +2,7 @@
   'use strict';
 
   var en = {
-    meta: { title: 'SCYTHE Pentest App v2.2.0 - Authorized Local Audit' },
+    meta: { title: 'SCYTHE Pentest App v2.3.0 - Authorized Local Audit' },
     tabs: {
       label: 'Workflow tabs',
       target: 'Target',
@@ -261,7 +261,7 @@
   };
 
   var id = {
-    meta: { title: 'SCYTHE Aplikasi Pentest v2.2.0 - Audit Lokal Terotorisasi' },
+    meta: { title: 'SCYTHE Aplikasi Pentest v2.3.0 - Audit Lokal Terotorisasi' },
     tabs: {
       label: 'Tab alur kerja',
       target: 'Target',
