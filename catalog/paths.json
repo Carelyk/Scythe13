@@ -1,0 +1,11 @@
+{
+  "keterangan": "Path tetap yang dipakai pemeriksaan v1. App tidak crawl di luar daftar ini.",
+  "versi_lama": ["/api/v1", "/api/v2", "/v1", "/old", "/beta"],
+  "file_sensitif": ["/.git/HEAD", "/.env", "/.DS_Store", "/backup.sql", "/config.json"],
+  "direktori": ["/uploads/", "/backup/", "/files/", "/assets/"],
+  "probe_error": ["/error", "/api/error", "/__probe_tidak_ada__"],
+  "api": ["/graphql", "/api", "/api/users", "/api/public/users"],
+  "robots": ["/robots.txt", "/sitemap.xml"],
+  "endpoint_lama": ["/old/dashboard", "/legacy", "/v0"],
+  "dokumen": ["/files/", "/uploads/"]
+}

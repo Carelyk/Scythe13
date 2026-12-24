@@ -1,0 +1,1022 @@
+{
+  "versi": "1.0",
+  "keterangan": "Katalog titik uji untuk aplikasi pentest lokal. Satu baris per titik uji. Generator tabel coverage wajib membaca file ini dan tidak boleh membuat baris sendiri saat runtime.",
+  "nilai_otomasi": {
+    "otomatis": "dijalankan aplikasi tanpa interaksi, hasil keluar sendiri",
+    "manual": "aplikasi menampilkan instruksi, hasil diisi pengguna",
+    "tidak_bisa": "butuh akses atau kondisi yang tidak tersedia bagi aplikasi"
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "kategori": "A",
+      "titik_uji": "Subdomain dan host lama",
+      "otomasi": "manual",
+      "metode": "Enumerasi dari certificate transparency atau wordlist",
+      "prasyarat": "Butuh sumber eksternal dan daftar domain",
+      "kriteria_temuan": "Ada host aktif di luar yang dideklarasikan SCOPE",
+      "kriteria_bersih": "Semua host yang ditemukan ada di dalam SCOPE",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "A2",
+      "kategori": "A",
+      "titik_uji": "Endpoint versi lama",
+      "otomasi": "otomatis",
+      "metode": "GET path tetap dari katalog: /api/v1, /old, /beta, /v1",
+      "prasyarat": "Path ada di katalog",
+      "kriteria_temuan": "Path lama membalas 200 dengan konten aplikasi",
+      "kriteria_bersih": "Semua path uji membalas 404 atau 403",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "A3",
+      "kategori": "A",
+      "titik_uji": "File terbuka: .git/HEAD, .env, .DS_Store, backup.sql",
+      "otomasi": "otomatis",
+      "metode": "GET path tetap, cocokkan signature minimum tanpa menyimpan isi",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Signature cocok, misal .git/HEAD berisi ref:, .env berisi KEY=",
+      "kriteria_bersih": "Tidak ada signature yang cocok di semua path uji",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 7.5
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "A4",
+      "kategori": "A",
+      "titik_uji": "Source map dan JS bundle",
+      "otomasi": "otomatis",
+      "metode": "Ambil file .map yang direferensikan bundle, cari string sensitif berpola",
+      "prasyarat": "Bundle bisa diakses",
+      "kriteria_temuan": "Source map publik, atau bundle memuat API key atau endpoint internal",
+      "kriteria_bersih": "Tidak ada source map publik dan tidak ada pola sensitif",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "A5",
+      "kategori": "A",
+      "titik_uji": "Metadata dokumen publik",
+      "otomasi": "otomatis",
+      "metode": "Baca metadata PDF atau gambar yang ditemukan di path katalog",
+      "prasyarat": "Ada file dokumen yang bisa diakses",
+      "kriteria_temuan": "Metadata memuat nama internal, path server, atau author",
+      "kriteria_bersih": "Metadata bersih atau kosong",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 2.0
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "A6",
+      "kategori": "A",
+      "titik_uji": "Komentar HTML",
+      "otomasi": "otomatis",
+      "metode": "Ambil HTML, ekstrak komentar, cari pola TODO, password, staging, internal",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Komentar memuat kredensial, host internal, atau catatan debugging",
+      "kriteria_bersih": "Tidak ada komentar sensitif",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "A7",
+      "kategori": "A",
+      "titik_uji": "robots.txt dan sitemap",
+      "otomasi": "otomatis",
+      "metode": "GET /robots.txt dan /sitemap.xml, catat path yang disebut",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "robots.txt menyebut path sensitif seperti /admin atau /backup",
+      "kriteria_bersih": "Tidak ada path sensitif yang disebut",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 2.0
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B1",
+      "kategori": "B",
+      "titik_uji": "Header keamanan: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy",
+      "otomasi": "otomatis",
+      "metode": "GET halaman utama, periksa header respons",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "CSP tidak ada atau hanya unsafe-inline tanpa nonce/hash, atau HSTS tidak ada pada HTTPS, atau X-Content-Type-Options tidak ada",
+      "kriteria_bersih": "Semua header wajib ada dan CSP membatasi script",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B2",
+      "kategori": "B",
+      "titik_uji": "CORS reflektif dengan credentials",
+      "otomasi": "otomatis",
+      "metode": "Kirim dua Origin uji berbeda, bandingkan header respons",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Origin direfleksikan di Access-Control-Allow-Origin bersama Allow-Credentials true",
+      "kriteria_bersih": "Tidak ada refleksi origin sembarang, atau credentials tidak diizinkan",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 8.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B3",
+      "kategori": "B",
+      "titik_uji": "HTTP method",
+      "otomasi": "otomatis",
+      "metode": "OPTIONS dan baca header Allow",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Allow memuat method berbahaya seperti PUT, DELETE, atau TRACE",
+      "kriteria_bersih": "Allow hanya GET, HEAD, POST, OPTIONS",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B4",
+      "kategori": "B",
+      "titik_uji": "Default credential panel admin",
+      "otomasi": "manual",
+      "metode": "Coba kredensial default pada panel yang ditemukan",
+      "prasyarat": "Butuh izin eksplisit dan akun uji",
+      "kriteria_temuan": "Kredensial default diterima",
+      "kriteria_bersih": "Panel tidak ada atau kredensial default ditolak",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 8.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B5",
+      "kategori": "B",
+      "titik_uji": "Directory listing",
+      "otomasi": "otomatis",
+      "metode": "GET path direktori dari katalog tetap, cocokkan signature listing",
+      "prasyarat": "Path direktori ada di katalog",
+      "kriteria_temuan": "Halaman listing menampilkan daftar file",
+      "kriteria_bersih": "Tidak ada listing, atau path membalas 403/404",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B6",
+      "kategori": "B",
+      "titik_uji": "Debug mode dan stack trace",
+      "otomasi": "otomatis",
+      "metode": "Kirim request yang memicu error, periksa body",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Response memuat stack trace, path file, atau versi framework",
+      "kriteria_bersih": "Error dibalas generik tanpa detail internal",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B7",
+      "kategori": "B",
+      "titik_uji": "Versi software terekspos",
+      "otomasi": "otomatis",
+      "metode": "Baca header Server dan X-Powered-By",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Header menyebut versi persis, misal nginx/1.18.0 atau PHP/7.4.3",
+      "kriteria_bersih": "Header tidak ada atau hanya menyebut nama produk",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "B8",
+      "kategori": "B",
+      "titik_uji": "Port dan service terbuka",
+      "otomasi": "manual",
+      "metode": "Port scan terkontrol",
+      "prasyarat": "Butuh izin eksplisit, di luar scope HTTP v1",
+      "kriteria_temuan": "Port non-HTTP terbuka ke publik",
+      "kriteria_bersih": "Hanya port 80 dan 443 terbuka",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "C1",
+      "kategori": "C",
+      "titik_uji": "Rate limit login",
+      "otomasi": "otomatis",
+      "metode": "Kirim 20 sampai 30 login gagal beruntun, catat lockout atau 429",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Tidak ada lockout, 429, atau CAPTCHA setelah 30 percobaan",
+      "kriteria_bersih": "Muncul lockout atau 429 sebelum percobaan ke-30",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 6.5
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "C2",
+      "kategori": "C",
+      "titik_uji": "User enumeration",
+      "otomasi": "otomatis",
+      "metode": "Bandingkan respons login untuk email terdaftar dan tidak terdaftar",
+      "prasyarat": "Butuh satu akun uji",
+      "kriteria_temuan": "Pesan, status code, atau lama respons berbeda antara akun ada dan tidak ada",
+      "kriteria_bersih": "Respons identik untuk kedua kasus",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.7
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "C3",
+      "kategori": "C",
+      "titik_uji": "Kebijakan password",
+      "otomasi": "manual",
+      "metode": "Coba daftar dengan password lemah",
+      "prasyarat": "Butuh izin membuat akun",
+      "kriteria_temuan": "Password seperti 123456 diterima",
+      "kriteria_bersih": "Password lemah ditolak dengan aturan yang jelas",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "C4",
+      "kategori": "C",
+      "titik_uji": "MFA bisa dilewati",
+      "otomasi": "manual",
+      "metode": "Akses endpoint setelah login tanpa menyelesaikan MFA",
+      "prasyarat": "Butuh akun uji dengan MFA aktif",
+      "kriteria_temuan": "Endpoint bisa dipakai tanpa menyelesaikan MFA",
+      "kriteria_bersih": "Semua endpoint menolak sesi yang belum lolos MFA",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "C5",
+      "kategori": "C",
+      "titik_uji": "OTP: pakai ulang, kedaluwarsa, batas percobaan",
+      "otomasi": "manual",
+      "metode": "Kirim ulang OTP yang sama, uji batas percobaan dan masa berlaku",
+      "prasyarat": "Butuh akun uji dan akses OTP",
+      "kriteria_temuan": "OTP bisa dipakai ulang, tidak kedaluwarsa, atau percobaan tanpa batas",
+      "kriteria_bersih": "OTP sekali pakai, kedaluwarsa, dan percobaan dibatasi",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "C6",
+      "kategori": "C",
+      "titik_uji": "Token reset password",
+      "otomasi": "manual",
+      "metode": "Periksa entropi, masa berlaku, dan pemakaian ulang token",
+      "prasyarat": "Butuh akses ke email akun uji",
+      "kriteria_temuan": "Token bisa ditebak, tidak kedaluwarsa, atau bisa dipakai berkali-kali",
+      "kriteria_bersih": "Token acak, sekali pakai, dan kedaluwarsa",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "C7",
+      "kategori": "C",
+      "titik_uji": "OAuth: state dan redirect_uri",
+      "otomasi": "manual",
+      "metode": "Ubah redirect_uri dan hilangkan state pada alur login sosial",
+      "prasyarat": "Butuh akun uji di provider",
+      "kriteria_temuan": "redirect_uri bisa diarahkan ke domain lain, atau state tidak divalidasi",
+      "kriteria_bersih": "redirect_uri dibatasi dan state divalidasi",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "D1",
+      "kategori": "D",
+      "titik_uji": "Cookie flags: Secure, HttpOnly, SameSite",
+      "otomasi": "otomatis",
+      "metode": "Baca Set-Cookie pada respons teramati",
+      "prasyarat": "Ada Set-Cookie",
+      "kriteria_temuan": "Cookie sesi tanpa HttpOnly, atau tanpa Secure pada HTTPS, atau SameSite None tanpa Secure",
+      "kriteria_bersih": "Semua cookie sesi punya HttpOnly, Secure pada HTTPS, dan SameSite sesuai",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "D2",
+      "kategori": "D",
+      "titik_uji": "Session fixation",
+      "otomasi": "manual",
+      "metode": "Set cookie sesi sebelum login, lihat apakah nilainya diganti",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Nilai sesi tidak berubah setelah login",
+      "kriteria_bersih": "Sesi baru diterbitkan saat login",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "D3",
+      "kategori": "D",
+      "titik_uji": "Logout tidak menginvalidasi sesi",
+      "otomasi": "manual",
+      "metode": "Simpan token, logout, pakai ulang token",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Token lama masih diterima setelah logout",
+      "kriteria_bersih": "Token lama ditolak setelah logout",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "D4",
+      "kategori": "D",
+      "titik_uji": "JWT: alg, exp, secret lemah",
+      "otomasi": "otomatis",
+      "metode": "Decode token yang diberikan, periksa header dan klaim",
+      "prasyarat": "User memberi token uji",
+      "kriteria_temuan": "alg none diterima, exp tidak ada, atau secret bisa ditebak",
+      "kriteria_bersih": "alg kuat, exp ada, dan tanda tangan tervalidasi",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 7.5
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "D5",
+      "kategori": "D",
+      "titik_uji": "Refresh token tidak dirotasi",
+      "otomasi": "manual",
+      "metode": "Pakai ulang refresh token lama",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Refresh token lama masih bisa dipakai setelah ditukar",
+      "kriteria_bersih": "Refresh token lama langsung tidak berlaku",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E1",
+      "kategori": "E",
+      "titik_uji": "IDOR/BOLA",
+      "otomasi": "manual",
+      "metode": "Ganti ID objek dengan milik akun lain",
+      "prasyarat": "Butuh dua akun uji dan objek milik masing-masing",
+      "kriteria_temuan": "Akun A bisa membaca atau mengubah objek akun B",
+      "kriteria_bersih": "Setiap akses ke objek akun lain ditolak",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E2",
+      "kategori": "E",
+      "titik_uji": "Mass assignment",
+      "otomasi": "manual",
+      "metode": "Kirim field tambahan seperti role atau is_admin",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Field yang dikirim diterapkan tanpa otorisasi",
+      "kriteria_bersih": "Field di luar skema diabaikan",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E3",
+      "kategori": "E",
+      "titik_uji": "Naik privilege horizontal",
+      "otomasi": "manual",
+      "metode": "Akses fungsi milik role lain dengan akun biasa",
+      "prasyarat": "Butuh akun uji dua role",
+      "kriteria_temuan": "Fungsi role lain bisa diakses",
+      "kriteria_bersih": "Akses ditolak dengan 403",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E4",
+      "kategori": "E",
+      "titik_uji": "Function-level authorization",
+      "otomasi": "manual",
+      "metode": "Panggil endpoint admin tanpa role admin",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Endpoint admin membalas 200 untuk user biasa",
+      "kriteria_bersih": "Endpoint admin menolak user biasa",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E5",
+      "kategori": "E",
+      "titik_uji": "Isolasi antar tenant",
+      "otomasi": "manual",
+      "metode": "Akses data tenant lain dengan mengganti tenant ID",
+      "prasyarat": "Butuh dua akun di tenant berbeda",
+      "kriteria_temuan": "Data tenant lain terbaca",
+      "kriteria_bersih": "Data tenant lain ditolak",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "E6",
+      "kategori": "E",
+      "titik_uji": "Akses objek yang sudah dihapus",
+      "otomasi": "manual",
+      "metode": "Akses objek setelah dihapus",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Objek terhapus masih bisa dibaca atau dipulihkan",
+      "kriteria_bersih": "Objek terhapus membalas 404",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F1",
+      "kategori": "F",
+      "titik_uji": "SQL injection",
+      "otomasi": "manual",
+      "metode": "Payload minimal pada parameter tunggal, hentikan bila ada gejala error",
+      "prasyarat": "Butuh izin eksplisit, rawan merusak data",
+      "kriteria_temuan": "Error SQL atau perubahan hasil query",
+      "kriteria_bersih": "Tidak ada gejala injeksi pada payload uji",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F2",
+      "kategori": "F",
+      "titik_uji": "NoSQL injection",
+      "otomasi": "manual",
+      "metode": "Payload operator pada body JSON",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Operator seperti $ne diterima dan mengubah hasil",
+      "kriteria_bersih": "Operator ditolak atau di-escape",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F3",
+      "kategori": "F",
+      "titik_uji": "XSS reflected",
+      "otomasi": "manual",
+      "metode": "Payload penanda pada parameter, periksa pantulan tanpa eksekusi",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Payload terpantul tanpa encoding di konteks HTML",
+      "kriteria_bersih": "Payload di-encode atau difilter",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F4",
+      "kategori": "F",
+      "titik_uji": "XSS stored",
+      "otomasi": "manual",
+      "metode": "Simpan payload penanda, lihat di halaman yang menampilkannya",
+      "prasyarat": "Butuh izin eksplisit dan data uji",
+      "kriteria_temuan": "Payload tersimpan dan tampil tanpa encoding",
+      "kriteria_bersih": "Payload disanitasi saat disimpan atau ditampilkan",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F5",
+      "kategori": "F",
+      "titik_uji": "XSS DOM",
+      "otomasi": "otomatis",
+      "metode": "Render halaman di headless browser dan kirim marker lewat parameter q, search, dan name",
+      "prasyarat": "Headless browser",
+      "kriteria_temuan": "Payload dieksekusi di DOM setelah halaman dirender",
+      "kriteria_bersih": "Tidak ada eksekusi di DOM",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 6.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "F6",
+      "kategori": "F",
+      "titik_uji": "Server-side template injection",
+      "otomasi": "manual",
+      "metode": "Payload aritmetika template pada input yang dirender server",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Ekspresi template dievaluasi",
+      "kriteria_bersih": "Input diperlakukan sebagai teks",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F7",
+      "kategori": "F",
+      "titik_uji": "Command injection",
+      "otomasi": "manual",
+      "metode": "Payload penanda tanpa perintah berbahaya",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Output perintah muncul di respons",
+      "kriteria_bersih": "Input tidak masuk ke shell",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F8",
+      "kategori": "F",
+      "titik_uji": "SSRF",
+      "otomasi": "manual",
+      "metode": "Arahkan parameter URL ke host di luar scope terkontrol",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Server mengambil URL yang dikendalikan penguji",
+      "kriteria_bersih": "URL eksternal ditolak atau dibatasi",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F9",
+      "kategori": "F",
+      "titik_uji": "XXE",
+      "otomasi": "manual",
+      "metode": "Entity eksternal pada endpoint yang menerima XML",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Entity dieksekusi atau file terbaca",
+      "kriteria_bersih": "Parser mematikan entity eksternal",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F10",
+      "kategori": "F",
+      "titik_uji": "Insecure deserialization",
+      "otomasi": "manual",
+      "metode": "Kirim objek serialisasi yang dimodifikasi",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Objek diterima tanpa validasi",
+      "kriteria_bersih": "Format ditolak atau ditandatangani",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F11",
+      "kategori": "F",
+      "titik_uji": "File upload",
+      "otomasi": "manual",
+      "metode": "Uji tipe, ukuran, dan eksekusi file",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "File berbahaya diterima atau bisa dieksekusi",
+      "kriteria_bersih": "Tipe dan ukuran divalidasi di server",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F12",
+      "kategori": "F",
+      "titik_uji": "Path traversal",
+      "otomasi": "manual",
+      "metode": "Payload ../ pada parameter path",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "File di luar direktori terbaca",
+      "kriteria_bersih": "Path dinormalisasi dan dibatasi",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F13",
+      "kategori": "F",
+      "titik_uji": "Open redirect",
+      "otomasi": "manual",
+      "metode": "Parameter redirect diarahkan ke domain luar",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Redirect ke domain di luar scope diterima",
+      "kriteria_bersih": "Redirect dibatasi ke domain sendiri",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "F14",
+      "kategori": "F",
+      "titik_uji": "Header injection",
+      "otomasi": "manual",
+      "metode": "Karakter newline pada nilai header",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Header tambahan tersisip",
+      "kriteria_bersih": "Karakter newline ditolak",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "G1",
+      "kategori": "G",
+      "titik_uji": "Rate limit per endpoint",
+      "otomasi": "otomatis",
+      "metode": "Kirim request berulang pada satu endpoint sesuai batas laju",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Tidak ada 429 setelah batas wajar tercapai",
+      "kriteria_bersih": "Muncul 429 sebelum batas job tercapai",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "G2",
+      "kategori": "G",
+      "titik_uji": "Excessive data exposure",
+      "otomasi": "otomatis",
+      "metode": "Periksa field sensitif pada respons JSON",
+      "prasyarat": "Endpoint publik mengembalikan JSON",
+      "kriteria_temuan": "Respons memuat field seperti password, token, nik, atau internal_id",
+      "kriteria_bersih": "Hanya field yang diperlukan yang dikembalikan",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "G3",
+      "kategori": "G",
+      "titik_uji": "Broken object property level authorization",
+      "otomasi": "manual",
+      "metode": "Kirim field yang tidak seharusnya bisa diubah user",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Field terlarang diterima",
+      "kriteria_bersih": "Field terlarang ditolak",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "G4",
+      "kategori": "G",
+      "titik_uji": "Unrestricted resource consumption",
+      "otomasi": "manual",
+      "metode": "Uji batas ukuran dan jumlah tanpa membebani",
+      "prasyarat": "Butuh izin eksplisit, rawan DoS",
+      "kriteria_temuan": "Tidak ada batas ukuran atau jumlah",
+      "kriteria_bersih": "Ada batas yang jelas dan ditolak dengan 413 atau 429",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "G5",
+      "kategori": "G",
+      "titik_uji": "GraphQL introspection",
+      "otomasi": "otomatis",
+      "metode": "Kirim query introspection standar",
+      "prasyarat": "Endpoint GraphQL terdeteksi",
+      "kriteria_temuan": "Introspection terbuka di produksi",
+      "kriteria_bersih": "Introspection dimatikan",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.7
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "G6",
+      "kategori": "G",
+      "titik_uji": "Endpoint tanpa autentikasi",
+      "otomasi": "otomatis",
+      "metode": "Panggil endpoint katalog tanpa token",
+      "prasyarat": "Endpoint ada di katalog",
+      "kriteria_temuan": "Endpoint membalas 200 tanpa autentikasi padahal seharusnya butuh",
+      "kriteria_bersih": "Endpoint membalas 401 atau 403",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H1",
+      "kategori": "H",
+      "titik_uji": "Harga negatif atau nol",
+      "otomasi": "manual",
+      "metode": "Kirim nilai negatif atau nol pada alur transaksi",
+      "prasyarat": "Butuh akun uji dan izin, jangan diselesaikan",
+      "kriteria_temuan": "Transaksi diterima dengan harga tidak wajar",
+      "kriteria_bersih": "Nilai divalidasi di server",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H2",
+      "kategori": "H",
+      "titik_uji": "Kupon dobel",
+      "otomasi": "manual",
+      "metode": "Pakai kode yang sama dua kali",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Diskon diterapkan berkali-kali",
+      "kriteria_bersih": "Kupon sekali pakai per akun",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H3",
+      "kategori": "H",
+      "titik_uji": "Race condition",
+      "otomasi": "manual",
+      "metode": "Kirim dua permintaan identik hampir bersamaan",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Kedua permintaan berhasil padahal seharusnya satu",
+      "kriteria_bersih": "Hanya satu yang berhasil",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H4",
+      "kategori": "H",
+      "titik_uji": "Lompat langkah verifikasi",
+      "otomasi": "manual",
+      "metode": "Akses langkah berikutnya tanpa menyelesaikan langkah sebelumnya",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Langkah berikutnya bisa diakses langsung",
+      "kriteria_bersih": "Urutan langkah ditegakkan di server",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H5",
+      "kategori": "H",
+      "titik_uji": "Kuota yang bisa diakalin",
+      "otomasi": "manual",
+      "metode": "Coba melewati batas kuota dengan variasi input",
+      "prasyarat": "Butuh akun uji",
+      "kriteria_temuan": "Kuota bisa dilewati",
+      "kriteria_bersih": "Kuota dihitung di server",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "H6",
+      "kategori": "H",
+      "titik_uji": "Refund dobel",
+      "otomasi": "manual",
+      "metode": "Ajukan refund dua kali untuk transaksi yang sama",
+      "prasyarat": "Butuh izin eksplisit",
+      "kriteria_temuan": "Refund diproses dua kali",
+      "kriteria_bersih": "Refund kedua ditolak",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "I1",
+      "kategori": "I",
+      "titik_uji": "Stack trace di respons",
+      "otomasi": "otomatis",
+      "metode": "Picu error pada beberapa endpoint, periksa body",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Body memuat stack trace atau path file server",
+      "kriteria_bersih": "Error dibalas generik",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "I2",
+      "kategori": "I",
+      "titik_uji": "Pesan error verbose",
+      "otomasi": "otomatis",
+      "metode": "Bandingkan pesan error antar input",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Pesan membocorkan struktur internal, nama tabel, atau versi",
+      "kriteria_bersih": "Pesan generik dan konsisten",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.7
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "I3",
+      "kategori": "I",
+      "titik_uji": "Path server terekspos",
+      "otomasi": "otomatis",
+      "metode": "Cari pola path absolut di body dan header",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Muncul path seperti /var/www atau C:\\inetpub",
+      "kriteria_bersih": "Tidak ada path absolut yang bocor",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.7
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "J1",
+      "kategori": "J",
+      "titik_uji": "Versi TLS",
+      "otomasi": "otomatis",
+      "metode": "Handshake dan baca versi protokol serta cipher",
+      "prasyarat": "Target HTTPS",
+      "kriteria_temuan": "TLS 1.0 atau 1.1 aktif, atau cipher lemah",
+      "kriteria_bersih": "Hanya TLS 1.2 ke atas",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "J2",
+      "kategori": "J",
+      "titik_uji": "Hashing password",
+      "otomasi": "tidak_bisa",
+      "metode": "Butuh akses langsung ke database",
+      "prasyarat": "Akses database",
+      "kriteria_temuan": "Hash lemah atau plaintext",
+      "kriteria_bersih": "Hash kuat dengan salt",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "J3",
+      "kategori": "J",
+      "titik_uji": "Data sensitif plaintext di respons",
+      "otomasi": "otomatis",
+      "metode": "Regex pola NIK, nomor kartu, email pada respons",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Pola data sensitif muncul tanpa penyamaran",
+      "kriteria_bersih": "Data disamarkan atau tidak dikirim",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 7.5
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "J4",
+      "kategori": "J",
+      "titik_uji": "Token di URL atau log",
+      "otomasi": "otomatis",
+      "metode": "Periksa query string dan body untuk token",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Token sesi muncul di URL",
+      "kriteria_bersih": "Token hanya di header atau cookie",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "K1",
+      "kategori": "K",
+      "titik_uji": "DOM XSS",
+      "otomasi": "otomatis",
+      "metode": "Render halaman di headless browser dan kirim marker lewat parameter q, search, dan name",
+      "prasyarat": "Headless browser",
+      "kriteria_temuan": "Payload dieksekusi di DOM",
+      "kriteria_bersih": "Tidak ada eksekusi",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 6.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "K2",
+      "kategori": "K",
+      "titik_uji": "postMessage tanpa origin check",
+      "otomasi": "otomatis",
+      "metode": "Deteksi handler message di window lalu kirim marker dari iframe sandbox ber-origin null",
+      "prasyarat": "Ada handler postMessage",
+      "kriteria_temuan": "Pesan dari origin mana pun diproses",
+      "kriteria_bersih": "Origin diverifikasi",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "K3",
+      "kategori": "K",
+      "titik_uji": "Token di localStorage",
+      "otomasi": "otomatis",
+      "metode": "Login dengan akun uji di headless browser lalu baca localStorage dan atribut cookie",
+      "prasyarat": "Ada akun uji",
+      "kriteria_temuan": "Token sesi disimpan di localStorage",
+      "kriteria_bersih": "Token disimpan di cookie HttpOnly",
+      "severity_default": {
+        "level": "High",
+        "cvss_score": 7.5
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "K4",
+      "kategori": "K",
+      "titik_uji": "Dependency JS usang",
+      "otomasi": "otomatis",
+      "metode": "Baca versi library dari bundle, bandingkan dengan versi terbaru",
+      "prasyarat": "Bundle bisa diakses",
+      "kriteria_temuan": "Versi library jauh di belakang dan punya CVE publik",
+      "kriteria_bersih": "Versi terkini atau tidak ada versi rentan",
+      "severity_default": {
+        "level": "Medium",
+        "cvss_score": 5.3
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "K5",
+      "kategori": "K",
+      "titik_uji": "Integritas script (SRI)",
+      "otomasi": "otomatis",
+      "metode": "Periksa atribut integrity pada tag script eksternal",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Script eksternal tanpa integrity",
+      "kriteria_bersih": "Semua script eksternal punya integrity",
+      "severity_default": {
+        "level": "Low",
+        "cvss_score": 3.1
+      },
+      "catatan_severity": null
+    },
+    {
+      "id": "L1",
+      "kategori": "L",
+      "titik_uji": "Endpoint mobile tanpa auth",
+      "otomasi": "manual",
+      "metode": "Uji endpoint API mobile",
+      "prasyarat": "Butuh akses endpoint mobile",
+      "kriteria_temuan": "Endpoint mobile membalas tanpa autentikasi",
+      "kriteria_bersih": "Autentikasi ditegakkan",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "L2",
+      "kategori": "L",
+      "titik_uji": "Hardcoded key di APK",
+      "otomasi": "manual",
+      "metode": "Bongkar APK dan cari string kunci",
+      "prasyarat": "Butuh file APK",
+      "kriteria_temuan": "Kunci API atau secret tertanam",
+      "kriteria_bersih": "Tidak ada secret tertanam",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "L3",
+      "kategori": "L",
+      "titik_uji": "Bypass OTP WhatsApp atau SMS",
+      "otomasi": "manual",
+      "metode": "Uji pemakaian ulang dan batas percobaan OTP",
+      "prasyarat": "Butuh nomor uji",
+      "kriteria_temuan": "OTP bisa dilewati atau dipakai ulang",
+      "kriteria_bersih": "OTP dibatasi dan sekali pakai",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "L4",
+      "kategori": "L",
+      "titik_uji": "Panel admin tanpa auth",
+      "otomasi": "manual",
+      "metode": "Akses panel admin tanpa login",
+      "prasyarat": "Tidak ada",
+      "kriteria_temuan": "Panel admin terbuka",
+      "kriteria_bersih": "Panel admin butuh autentikasi",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    },
+    {
+      "id": "L5",
+      "kategori": "L",
+      "titik_uji": "Endpoint lama masih aktif",
+      "otomasi": "otomatis",
+      "metode": "GET path lama dari katalog",
+      "prasyarat": "Path ada di katalog",
+      "kriteria_temuan": "Path lama membalas 200",
+      "kriteria_bersih": "Path lama membalas 404",
+      "severity_default": null,
+      "catatan_severity": "diisi saat temuan dicatat manual"
+    }
+  ]
+}

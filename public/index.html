@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-token" content="__APP_TOKEN__">
+  <meta name="color-scheme" content="light dark">
+  <title>Pentest App v2 - Authorized Local Audit</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/i18n.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar container">
+    <div class="brand">
+      <a class="brand-icon" href="/" aria-label="Pentest App home">
+        <img src="/favicon.svg" alt="" width="40" height="40">
+      </a>
+      <div class="brand-copy">
+        <p class="eyebrow" data-i18n="header.eyebrow">Local defensive tool</p>
+        <h1><span data-i18n="header.title">Pentest App</span> <span class="version">v2</span></h1>
+        <p class="subtitle" data-i18n="header.subtitle">76-check authorized audit: 33 automatic modules, 42 manual cards, and J2 as TIDAK BISA DIUJI. No AI, no external service calls.</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <span class="local-badge">
+        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="header.bound">Bound to 127.0.0.1:3002</span>
+      </span>
+      <div class="top-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <div class="lang-switcher" role="radiogroup" aria-label="Language" data-i18n-aria="language.label">
+          <button type="button" role="radio" aria-checked="false" data-lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia">ID</button>
+          <button type="button" role="radio" aria-checked="true" data-lang="en" aria-label="English" title="English">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="scope-card">
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="scope.title">1. Scope and authorization</h2>
+          <p class="hint" data-i18n="scope.hint">Stage 0 validates these fields and builds a plan without sending requests or reading target files. Nothing runs until you approve the plan.</p>
+        </div>
+      </div>
+      <form id="scope-form" novalidate>
+        <div class="card-body">
+          <div class="grid two">
+            <label>
+              <span data-i18n="scope.ownerLabel">Owner and authorization basis *</span>
+              <input name="owner" type="text" required autocomplete="off" data-i18n-placeholder="scope.ownerPlaceholder" placeholder="Name, ticket, or written authorization reference">
+            </label>
+            <label>
+              <span data-i18n="scope.targetLabel">Exact target *</span>
+              <input name="target" type="text" required autocomplete="off" spellcheck="false" data-i18n-placeholder="scope.targetPlaceholder" placeholder="http://127.0.0.1:3020/ or C:\path\to\project">
+            </label>
+            <label>
+              <span data-i18n="scope.exclusionsLabel">Exclusions *</span>
+              <input name="exclusions" type="text" required value="none" autocomplete="off" data-i18n-placeholder="scope.exclusionsPlaceholder" placeholder="Paths, hosts, or write &quot;none&quot;">
+            </label>
+            <label>
+              <span data-i18n="scope.environmentLabel">Environment *</span>
+              <select name="environment" required>
+                <option value="lab">lab</option>
+                <option value="staging">staging</option>
+                <option value="production">production</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="scope.timeWindowLabel">Time window *</span>
+              <input name="timeWindow" type="text" required autocomplete="off" data-i18n-placeholder="scope.timeWindowPlaceholder" placeholder="2026-12-23 10:00 to 12:00 WIB">
+            </label>
+            <label>
+              <span data-i18n="scope.allowedLabel">Allowed techniques *</span>
+              <input name="allowedTechniques" type="text" required autocomplete="off" value="Non-destructive HTTP GET/OPTIONS, C1 login burst, read-only folder audit" data-default-key="scope.allowedDefault" data-i18n-placeholder="scope.allowedPlaceholder" placeholder="Non-destructive HTTP GET and OPTIONS">
+            </label>
+            <label>
+              <span data-i18n="scope.outputLabel">Output folder (absolute path) *</span>
+              <input name="outputDir" type="text" required autocomplete="off" spellcheck="false" value="C:\Users\User\AppData\Local\Temp\opencode\pentest-output">
+            </label>
+            <label>
+              <span data-i18n="scope.stopLabel">Stop conditions and contact *</span>
+              <input name="stopConditions" type="text" required autocomplete="off" value="Stop on any error, budget limit, or unexpected sensitive data; contact scope owner" data-default-key="scope.stopDefault" data-i18n-placeholder="scope.stopPlaceholder" placeholder="Stop on any error, budget limit, or unexpected sensitive data; contact scope owner">
+            </label>
+          </div>
+
+          <fieldset>
+            <legend data-i18n="scope.rateLegend">Rate and budget</legend>
+            <div class="grid rate">
+              <label>
+                <span data-i18n="scope.ratePerSecond">Requests per second</span>
+                <input name="ratePerSecond" type="number" min="0.1" step="0.1" value="2">
+              </label>
+              <label>
+                <span data-i18n="scope.maxRequests">Max requests per job</span>
+                <input name="maxRequests" type="number" min="1" step="1" value="500">
+              </label>
+              <label class="checkbox-line">
+                <input name="allowRaise" type="checkbox">
+                <span data-i18n="scope.allowRaise">Explicitly allow raising limits above defaults (hard caps: 10 req/s and 2000 requests)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="scope.accountsLegend">Test account and login checks (C1/C2)</legend>
+            <p class="hint fieldset-hint" data-i18n="scope.accountsHint">Use a dedicated synthetic test account only, never your own credentials. The account is sealed once in server memory with a session key, the input fields are cleared immediately, and every log or artifact shows only a label such as akun uji #1.</p>
+            <div class="grid two">
+              <label>
+                <span data-i18n="scope.username">Test account username</span>
+                <input name="accountUsername" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </label>
+              <label>
+                <span data-i18n="scope.password">Test account password</span>
+                <input name="accountPassword" type="password" autocomplete="new-password">
+              </label>
+              <div class="wide account-seal-row">
+                <button id="seal-account-btn" type="button" class="secondary" data-i18n="scope.sealAccount">Seal test account now</button>
+                <span id="sealed-account-label" class="mono" aria-live="polite"></span>
+              </div>
+              <label class="checkbox-line wide" id="reuse-account-line" hidden>
+                <input name="reuseAccountConfirmed" type="checkbox">
+                <span data-i18n="scope.reuseAccountConfirm">I confirm reusing this sealed test account for another job</span>
+              </label>
+              <label class="checkbox-line wide" id="retain-account-line">
+                <input name="retainAccountAfterJob" type="checkbox">
+                <span data-i18n="scope.retainAccountAfterJob">Keep this sealed test account after the job ends for explicit reuse (default: delete at job end)</span>
+              </label>
+              <label>
+                <span data-i18n="scope.loginEndpoint">Declared login endpoint (relative path)</span>
+                <input name="loginEndpoint" type="text" autocomplete="off" spellcheck="false" placeholder="/api/login">
+              </label>
+              <label>
+                <span data-i18n="scope.jwt">JWT for D4 inspection (optional)</span>
+                <input name="jwtToken" type="text" autocomplete="off" spellcheck="false" placeholder="header.payload.signature">
+              </label>
+            </div>
+            <label class="checkbox-line">
+              <input name="allowLoginBurst" type="checkbox">
+              <span data-i18n="scope.allowLoginBurst">Enable C1 login rate-limit burst (default OFF; explicit approval)</span>
+            </label>
+            <p id="login-burst-warning" class="warning-inline" hidden data-i18n="scope.loginBurstWarning">C1 is ON for this job: at most 30 failed logins against the declared login endpoint with the declared test account. It stops immediately on 429, Retry-After, lockout message, or two consecutive 5xx responses. Never enable this without written authorization.</p>
+            <div class="grid two">
+              <label class="wide">
+                <span data-i18n="scope.extraPaths">Extra in-scope paths (one per line or comma separated)</span>
+                <textarea name="extraPaths" rows="2" spellcheck="false" placeholder="/account/profile, /api/me"></textarea>
+              </label>
+            </div>
+            <label class="checkbox-line">
+              <input name="rawEvidence" type="checkbox">
+              <span data-i18n="scope.rawEvidence">Allow raw evidence excerpts (synthetic lab environment only; default OFF)</span>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend data-i18n="scope.ownershipLegend">Ownership proof</legend>
+            <p class="hint fieldset-hint" data-i18n="scope.ownershipHint">Localhost/loopback targets require the explicit local declaration below. Public domains require a stored DNS TXT or /.well-known proof for the exact target domain, valid for 30 days. Loopback is never exempted silently.</p>
+            <label class="checkbox-line">
+              <input name="localOwnershipDeclared" type="checkbox">
+              <span data-i18n="scope.localDeclaration">I declare that this localhost/loopback target (host and port) is owned by me or authorized for this test</span>
+            </label>
+            <div class="ownership-grid">
+              <label>
+                <span data-i18n="scope.ownershipDomain">Domain</span>
+                <input id="ownership-domain" type="text" autocomplete="off" spellcheck="false" placeholder="app.example.com">
+              </label>
+              <label>
+                <span data-i18n="scope.ownershipMethod">Method</span>
+                <select id="ownership-method">
+                  <option value="dns_txt">DNS TXT (_orca-verify.domain)</option>
+                  <option value="well_known">HTTPS /.well-known token file</option>
+                </select>
+              </label>
+              <div class="actions end ownership-actions">
+                <button type="button" id="ownership-prepare-btn" data-i18n="scope.ownershipPrepare">Prepare challenge</button>
+                <button type="button" id="ownership-verify-btn" data-i18n="scope.ownershipVerify" disabled>Verify and store proof</button>
+              </div>
+            </div>
+            <div id="ownership-instructions" class="ownership-box" hidden>
+              <p id="ownership-instructions-text"></p>
+              <label>
+                <span data-i18n="scope.ownershipToken">Challenge token (hash is stored, never the raw token)</span>
+                <input id="ownership-token" type="text" readonly class="mono">
+              </label>
+            </div>
+            <p id="ownership-status" class="hint"></p>
+          </fieldset>
+
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        </div>
+        <div class="card-footer">
+          <div class="actions end">
+            <button type="button" id="reset-btn">
+              <span data-i18n="scope.reset">Reset form</span>
+            </button>
+            <button type="submit" class="primary" id="validate-btn">
+              <span data-i18n="scope.validate" data-button-label>Validate scope (Stage 0)</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="schedule-card">
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="schedule.title">Schedule runs</h2>
+          <p class="hint" data-i18n="schedule.hint">Create once, daily, weekly, or monthly runs from the scope form above. Each run gets its own archive folder and is recorded in a comparable index. Schedules live in server memory only and are lost on restart.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="grid two">
+          <label>
+            <span data-i18n="schedule.name">Schedule name (optional)</span>
+            <input id="schedule-name" type="text" maxlength="120" autocomplete="off">
+          </label>
+          <label>
+            <span data-i18n="schedule.frequency">Frequency</span>
+            <select id="schedule-frequency">
+              <option value="once" data-i18n="schedule.freqOnce">Once</option>
+              <option value="daily" data-i18n="schedule.freqDaily">Daily</option>
+              <option value="weekly" data-i18n="schedule.freqWeekly">Weekly</option>
+              <option value="monthly" data-i18n="schedule.freqMonthly">Monthly</option>
+            </select>
+          </label>
+          <label id="schedule-once-line">
+            <span data-i18n="schedule.scheduledAt">Run date and time (once)</span>
+            <input id="schedule-scheduled-at" type="datetime-local">
+          </label>
+          <label id="schedule-time-line" hidden>
+            <span data-i18n="schedule.timeOfDay">Run time (daily, weekly, monthly)</span>
+            <input id="schedule-time-of-day" type="time" value="10:00">
+          </label>
+          <label id="schedule-weekday-line" hidden>
+            <span data-i18n="schedule.weekday">Weekday (weekly)</span>
+            <select id="schedule-weekday">
+              <option value="0" data-i18n="schedule.weekdaySun">Sunday</option>
+              <option value="1" data-i18n="schedule.weekdayMon">Monday</option>
+              <option value="2" data-i18n="schedule.weekdayTue">Tuesday</option>
+              <option value="3" data-i18n="schedule.weekdayWed">Wednesday</option>
+              <option value="4" data-i18n="schedule.weekdayThu">Thursday</option>
+              <option value="5" data-i18n="schedule.weekdayFri">Friday</option>
+              <option value="6" data-i18n="schedule.weekdaySat">Saturday</option>
+            </select>
+          </label>
+          <label id="schedule-day-line" hidden>
+            <span data-i18n="schedule.dayOfMonth">Day of month (monthly)</span>
+            <input id="schedule-day-of-month" type="number" min="1" max="31" step="1" value="1">
+          </label>
+          <label>
+            <span data-i18n="schedule.windowStart">Time window start (HH:MM)</span>
+            <input id="schedule-window-start" type="text" value="00:00" autocomplete="off" spellcheck="false">
+          </label>
+          <label>
+            <span data-i18n="schedule.windowEnd">Time window end (HH:MM or 24:00)</span>
+            <input id="schedule-window-end" type="text" value="24:00" autocomplete="off" spellcheck="false">
+          </label>
+          <label>
+            <span data-i18n="schedule.maxDuration">Maximum duration per run (seconds)</span>
+            <input id="schedule-max-duration" type="number" min="1" max="86400" step="1" value="300">
+          </label>
+        </div>
+        <p class="hint" data-i18n="schedule.accountHint">If the scope form contains a test account, it is sealed first and only its label is kept. Reusing a sealed account for a recurring schedule requires the explicit reuse confirmation in the scope form.</p>
+        <div id="schedule-notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div class="actions">
+          <button type="button" id="schedule-create-btn" data-i18n="schedule.create">Create schedule</button>
+          <button type="button" id="schedule-tick-btn" data-i18n="schedule.tick">Check due schedules now</button>
+          <button type="button" id="schedule-refresh-btn" data-i18n="schedule.refresh">Refresh list</button>
+        </div>
+        <h3 data-i18n="schedule.listTitle">Schedules in this process</h3>
+        <div id="schedule-list"></div>
+      </div>
+    </section>
+
+    <section class="card" id="plan-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="plan.title">2. Plan and explicit approval</h2>
+          <p class="hint" data-i18n="plan.hint">Review the plan. Approving starts only the checks listed here under the stated limits. No request or target file read happens before approval.</p>
+        </div>
+        <span class="pill warn" id="plan-state" data-i18n="plan.awaiting">Awaiting approval</span>
+      </div>
+      <div class="card-body">
+        <dl class="facts" id="plan-facts"></dl>
+        <h3 data-i18n="plan.plannedChecks">Planned checks (76 total)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="plan.colId">ID</th><th data-i18n="plan.colCategory">Category</th><th data-i18n="plan.colTestPoint">Test point</th><th data-i18n="plan.colMethod">Method</th><th data-i18n="plan.colAutomation">Automation</th><th data-i18n="plan.colPlanned">Planned</th><th data-i18n="plan.colPlanReason">Reason</th></tr></thead>
+            <tbody id="plan-checks"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="actions end">
+          <button type="button" id="discard-btn">
+            <span data-i18n="plan.discard">Discard draft</span>
+          </button>
+          <button type="button" class="primary" id="approve-btn">
+            <span data-i18n="plan.approve" data-button-label>Approve and start job</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="job-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="job.title">3. Job progress and artifacts</h2>
+          <p class="hint" id="job-id-line"></p>
+        </div>
+        <span class="pill" id="job-status">draft</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+        <dl class="facts" id="job-facts"></dl>
+        <div id="job-message" class="notice error" hidden></div>
+        <div class="actions artifact-actions" id="artifact-actions">
+          <button type="button" data-artifact="report.md" data-i18n="job.artifactReport">Download report.md</button>
+          <button type="button" data-artifact="findings.md" data-i18n="job.artifactFindings">Download findings.md</button>
+          <button type="button" data-artifact="manifest.json" data-i18n="job.artifactManifest">Download manifest.json</button>
+          <button type="button" data-artifact="job.json" data-i18n="job.artifactJob">Download job.json</button>
+          <button type="button" data-artifact="request-log.jsonl" data-i18n="job.artifactLog">Download request-log.jsonl</button>
+          <button type="button" id="load-fix-prompts-btn" data-i18n="job.loadFixPrompts">Load fix prompts</button>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="actions end">
+          <button type="button" class="danger" id="stop-btn">
+            <span data-i18n="job.stop">Stop</span>
+          </button>
+          <button type="button" id="resume-btn">
+            <span data-i18n="job.resume">Resume</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="categories-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="categories.title">Coverage by category</h2>
+          <p class="hint" data-i18n="categories.hint">Belum is counted separately. A category with every row still Belum is "belum dikerjakan", not clean.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="categories.colCategory">Category</th><th data-i18n="categories.colTotal">Total</th><th data-i18n="categories.colAuto">Automatic</th><th data-i18n="categories.colManual">Manual</th><th data-i18n="categories.colPending">Belum</th><th data-i18n="categories.colFound">TEMUAN</th><th data-i18n="categories.colClean">BERSIH</th><th data-i18n="categories.colUntestable">TIDAK BISA DIUJI</th><th data-i18n="categories.colState">State</th></tr></thead>
+            <tbody id="categories-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="coverage-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="coverage.title">Coverage (76 catalog rows)</h2>
+          <p class="hint" data-i18n="coverage.hint">BERSIH applies only to the listed check and method at the time it ran. It is not a claim that the asset is secure. Folder candidates are not confirmed findings.</p>
+        </div>
+        <div class="counts" id="coverage-counts"></div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="coverage.colId">ID</th><th data-i18n="coverage.colCategory">Category</th><th data-i18n="coverage.colTestPoint">Test point</th><th data-i18n="coverage.colMethod">Method</th><th data-i18n="coverage.colAutomation">Automation</th><th data-i18n="coverage.colResult">Result and evidence</th><th data-i18n="coverage.colStatus">Status</th><th data-i18n="coverage.colSource">Source</th><th data-i18n="coverage.colReason">Reason if not tested</th></tr></thead>
+            <tbody id="coverage-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="manual-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="manual.title">Manual checks (42 cards + J2)</h2>
+          <p class="hint" data-i18n="manual.hint">Each card shows every catalog field. You choose the status and write the evidence yourself: nothing is auto-filled, proposed, or bulk-set. Evidence is mandatory for TEMUAN and BERSIH.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="manual-list" class="manual-list"></div>
+      </div>
+    </section>
+
+    <section class="card" id="findings-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="findings.title">Confirmed findings and lifecycle</h2>
+          <p class="hint" data-i18n="findings.hint">Only checks that actually ran or were recorded by you as TEMUAN appear here. TERVERIFIKASI requires two clean real retests after a fix is marked.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="findings-list"></div>
+      </div>
+    </section>
+
+    <section class="card" id="fix-prompts-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="fixPrompts.title">Fix prompts</h2>
+          <p class="hint" data-i18n="fixPrompts.hint">One prompt per confirmed finding, exportable as Markdown. Prompts are redacted and never include raw secrets.</p>
+        </div>
+        <div class="actions end">
+          <button type="button" data-artifact="fix-prompts.md" data-i18n="fixPrompts.downloadCombined">Download fix-prompts.md</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3 data-i18n="fixPrompts.combined">Combined prompt block</h3>
+        <pre id="fix-prompts-combined" class="code-block"></pre>
+        <h3 data-i18n="fixPrompts.perFinding">Per-finding prompts</h3>
+        <div id="fix-prompts-list"></div>
+      </div>
+    </section>
+
+    <section class="card" id="candidates-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="candidates.title">Folder audit candidates</h2>
+          <p class="hint" data-i18n="candidates.hint">Pattern candidates only. These are not confirmed vulnerabilities and never close manual checks as BERSIH.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="folder-summary" class="facts-line"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="candidates.colPattern">Pattern</th><th data-i18n="candidates.colMapped">Maps to</th><th data-i18n="candidates.colPath">Relative path</th><th data-i18n="candidates.colLine">Line</th><th data-i18n="candidates.colReason">Reason to review</th></tr></thead>
+            <tbody id="candidates-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="logs-card" hidden>
+      <div class="card-head">
+        <div>
+          <h2 data-i18n="logs.title">Request log</h2>
+          <p class="hint" data-i18n="logs.hint">Every HTTP request and redirect hop is logged and counted against the shared job budget. Cookies, tokens, and secrets are redacted.</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-i18n="logs.colTime">Time</th><th data-i18n="logs.colKind">Kind</th><th data-i18n="logs.colCheck">Check</th><th data-i18n="logs.colMethod">Method</th><th data-i18n="logs.colUrl">URL</th><th data-i18n="logs.colStatus">Status</th><th data-i18n="logs.colMs">ms</th><th data-i18n="logs.colError">Error</th></tr></thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p data-i18n="footer.text">Authorized use only. No DoS, brute force beyond the explicit C1 toggle, mass retrieval, persistence, evasion, or pivoting. All work stays on this machine.</p>
+  </footer>
+</body>
+</html>

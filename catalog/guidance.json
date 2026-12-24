@@ -1,0 +1,185 @@
+{
+  "keterangan": "Additive remediation guidance kept outside catalog/checks.json so the packaged catalog stays unchanged. Values are guidance, not proof of a finding.",
+  "checks": {
+    "F1": {
+      "rootCause": "User-controlled input reaches a SQL statement built by string concatenation or interpolation instead of a bound parameter.",
+      "suggestedFix": "Use prepared statements with bound parameters for every query. Validate input types and allowed values with an allowlist before it reaches the data layer. Give the application database account least privilege (no DDL, no unrelated tables). Return generic SQL errors to clients and log details server-side.",
+      "whereToLook": "Search request handlers and data-access code for SQL keywords concatenated with request values, dynamic ORDER BY or table names, and ORM raw-query helpers."
+    },
+    "F2": {
+      "rootCause": "Request data is passed to a NoSQL query without type validation, allowing query operators to change the query shape.",
+      "suggestedFix": "Coerce scalar fields to strings or expected types, reject object values and operator keys, and use schema validation before query execution.",
+      "whereToLook": "Inspect NoSQL query builders that accept JSON request bodies or nested query objects."
+    },
+    "F7": {
+      "rootCause": "Untrusted input reaches a shell or command execution primitive without a fixed argument boundary.",
+      "suggestedFix": "Remove shell invocation where possible, use an API that passes arguments as an array, allowlist accepted values, and run with least privilege.",
+      "whereToLook": "Inspect exec, spawn, system, popen, and subprocess calls that reference request data."
+    },
+    "J3": {
+      "rootCause": "Sensitive personal or secret data is returned in plaintext where it is not required by the documented response contract.",
+      "suggestedFix": "Remove sensitive fields from responses, return masked values only when required, and enforce response schemas or serializers.",
+      "whereToLook": "Inspect serializers and API handlers that return user, payment, or identity records."
+    },
+    "A3": {
+      "rootCause": "Sensitive files are served from the public web root without an access-control rule.",
+      "suggestedFix": "Remove sensitive files from the web root, deny dotfiles and backup extensions at the server, and rotate any exposed credentials.",
+      "whereToLook": "Inspect the web root, deployment artifact filters, and reverse-proxy deny rules."
+    },
+    "A2": {
+      "rootCause": "Legacy versioned endpoints remain routed and reachable after their supported lifecycle ended.",
+      "suggestedFix": "Disable or remove legacy routes, return 404 by default, and keep only explicitly supported API versions.",
+      "whereToLook": "Inspect route registration, gateway mappings, and legacy controller mounts."
+    },
+    "A4": {
+      "rootCause": "Client bundles ship sensitive strings or public source maps that reveal implementation details.",
+      "suggestedFix": "Keep secrets out of client code, disable public source maps in production, and rotate any exposed API keys.",
+      "whereToLook": "Inspect frontend build configuration, public asset output, and bundle environment injection."
+    },
+    "A5": {
+      "rootCause": "Public documents were published without stripping identifying or internal metadata.",
+      "suggestedFix": "Strip metadata during publishing, use generic author and creator values, and review the document publishing pipeline.",
+      "whereToLook": "Inspect the upload or document-generation pipeline and previously published files."
+    },
+    "A6": {
+      "rootCause": "Developer comments containing sensitive context were shipped in production HTML.",
+      "suggestedFix": "Remove sensitive comments and strip template comments in production builds.",
+      "whereToLook": "Inspect page templates, layout partials, and build minification settings."
+    },
+    "A7": {
+      "rootCause": "robots.txt discloses sensitive internal paths to polite crawlers and attackers.",
+      "suggestedFix": "Remove sensitive paths from robots.txt, enforce access control on those paths, and keep secrets out of crawler directives.",
+      "whereToLook": "Inspect the static robots.txt and sitemap source files."
+    },
+    "B1": {
+      "rootCause": "Security response headers are missing or configured with weak directives.",
+      "suggestedFix": "Set restrictive CSP without unsafe-inline or unsafe-eval, add nosniff, frame protection, Referrer-Policy, and HSTS on HTTPS.",
+      "whereToLook": "Inspect the web server, reverse proxy, and application middleware header configuration."
+    },
+    "B2": {
+      "rootCause": "The server reflects arbitrary Origin values while allowing credentialed cross-origin requests.",
+      "suggestedFix": "Use an explicit origin allowlist and never reflect arbitrary origins with Access-Control-Allow-Credentials true.",
+      "whereToLook": "Inspect CORS middleware and reverse-proxy CORS configuration."
+    },
+    "B3": {
+      "rootCause": "The endpoint advertises unsafe HTTP methods in its Allow response.",
+      "suggestedFix": "Restrict allowed methods to those the endpoint actually implements and remove unused PUT, DELETE, or TRACE handlers.",
+      "whereToLook": "Inspect route definitions and server method handling."
+    },
+    "B5": {
+      "rootCause": "Directory indexes are enabled for a public path.",
+      "suggestedFix": "Disable auto-indexing and return 403 or 404 for directory paths without an explicit document.",
+      "whereToLook": "Inspect web server autoindex settings and static file middleware."
+    },
+    "B6": {
+      "rootCause": "Debug mode or a verbose framework error handler is enabled in the running environment.",
+      "suggestedFix": "Disable debug mode in non-development environments and return generic error responses.",
+      "whereToLook": "Inspect environment settings, framework debug flags, and error handlers."
+    },
+    "B7": {
+      "rootCause": "Responses expose software name and exact version banners.",
+      "suggestedFix": "Remove or generalize Server, X-Powered-By, X-AspNet-Version, and X-Generator headers.",
+      "whereToLook": "Inspect web server and application framework header configuration."
+    },
+    "C1": {
+      "rootCause": "The login endpoint lacks rate limiting, lockout, or retry controls.",
+      "suggestedFix": "Add per-account and per-IP rate limiting, return 429 with Retry-After, and enforce a bounded lockout policy.",
+      "whereToLook": "Inspect authentication handler, gateway rate-limit rules, and account lockout logic."
+    },
+    "C2": {
+      "rootCause": "Login responses differ between existing and non-existing accounts.",
+      "suggestedFix": "Return the same status, generic message, and comparable timing for both cases, and perform a dummy password hash check for unknown users.",
+      "whereToLook": "Inspect login handler error branches and timing."
+    },
+    "D1": {
+      "rootCause": "Session cookies are issued without required protective attributes.",
+      "suggestedFix": "Set HttpOnly, SameSite, and Secure on HTTPS for session cookies.",
+      "whereToLook": "Inspect session cookie serialization and authentication middleware."
+    },
+    "D4": {
+      "rootCause": "The supplied JWT has unsafe header or lifetime claims.",
+      "suggestedFix": "Reject alg none, require an asymmetric or strong algorithm, enforce short exp, and validate nbf and role claims server-side.",
+      "whereToLook": "Inspect token issuance and verification middleware."
+    },
+    "G1": {
+      "rootCause": "A repeatable GET endpoint lacks visible rate limiting.",
+      "suggestedFix": "Add rate limiting at the endpoint or gateway and return 429 with Retry-After consistently.",
+      "whereToLook": "Inspect API middleware, gateway limits, and load-balancer throttling."
+    },
+    "G2": {
+      "rootCause": "API responses serialize internal or sensitive fields that clients do not need.",
+      "suggestedFix": "Use response serializers or field allowlists and remove sensitive fields from public payloads.",
+      "whereToLook": "Inspect API serializers and ORM model-to-JSON conversion."
+    },
+    "G5": {
+      "rootCause": "GraphQL introspection is enabled in an environment where schema discovery should be restricted.",
+      "suggestedFix": "Disable introspection in production or restrict it to authenticated operators.",
+      "whereToLook": "Inspect GraphQL server configuration and schema middleware."
+    },
+    "G6": {
+      "rootCause": "An API endpoint returns data without enforcing authentication.",
+      "suggestedFix": "Require authentication and authorization on the endpoint, and deny by default.",
+      "whereToLook": "Inspect route middleware and API gateway authorization rules."
+    },
+    "I1": {
+      "rootCause": "Error responses include stack traces from the application runtime.",
+      "suggestedFix": "Catch errors at the boundary and return generic messages without stack frames or file paths.",
+      "whereToLook": "Inspect global error handlers and framework debug settings."
+    },
+    "I2": {
+      "rootCause": "Verbose error messages leak database, library, or filesystem details.",
+      "suggestedFix": "Return generic client errors, log internal details server-side, and disable verbose framework errors.",
+      "whereToLook": "Inspect exception handlers, database error translation, and environment configuration."
+    },
+    "I3": {
+      "rootCause": "Responses expose absolute server filesystem paths.",
+      "suggestedFix": "Remove absolute paths from responses, map errors to generic messages, and keep filesystem paths in server logs only.",
+      "whereToLook": "Inspect error templates, debug output, and file-handling responses."
+    },
+    "F5": {
+      "rootCause": "User-controlled URL or form input is written into the DOM through an unsafe HTML sink after rendering.",
+      "suggestedFix": "Render untrusted values with textContent or a strict sanitizer, prefer framework escaping, and enforce a Content Security Policy without inline handlers.",
+      "whereToLook": "Inspect client scripts that read location, query parameters, or form values and assign innerHTML, outerHTML, or similar HTML sinks."
+    },
+    "J1": {
+      "rootCause": "The TLS endpoint negotiates an obsolete protocol version or a cipher without forward secrecy.",
+      "suggestedFix": "Require TLS 1.2 or newer and prefer ECDHE cipher suites with forward secrecy.",
+      "whereToLook": "Inspect TLS listener configuration and reverse-proxy protocol settings."
+    },
+    "J4": {
+      "rootCause": "Session tokens or secrets are placed in URLs where they leak through logs and referrers.",
+      "suggestedFix": "Move tokens to Authorization headers or HttpOnly cookies, remove token query parameters, and scrub logs.",
+      "whereToLook": "Inspect templates, redirects, and API clients that build URLs containing tokens."
+    },
+    "K1": {
+      "rootCause": "User-controlled URL or form input is written into the DOM through an unsafe HTML sink after rendering.",
+      "suggestedFix": "Render untrusted values with textContent or a strict sanitizer, prefer framework escaping, and enforce a Content Security Policy without inline handlers.",
+      "whereToLook": "Inspect client scripts that read location, query parameters, or form values and assign innerHTML, outerHTML, or similar HTML sinks."
+    },
+    "K2": {
+      "rootCause": "A window message event handler does not verify event.origin or passes message data into an unsafe sink.",
+      "suggestedFix": "Check event.origin against an explicit allowlist, validate event.data shape, and render message content only as text.",
+      "whereToLook": "Inspect window.addEventListener('message', ...) handlers and any HTML sinks they call."
+    },
+    "K3": {
+      "rootCause": "The application stores a session token in localStorage where client-side script can read and exfiltrate it.",
+      "suggestedFix": "Store session tokens in HttpOnly, Secure, SameSite cookies and remove token persistence from localStorage.",
+      "whereToLook": "Inspect login responses and client code that calls localStorage.setItem with tokens."
+    },
+    "K4": {
+      "rootCause": "The client ships an outdated JavaScript dependency below the local baseline.",
+      "suggestedFix": "Upgrade the dependency to the baseline version or newer, regenerate the bundle, and review public advisories for the old version.",
+      "whereToLook": "Inspect package manifests, lockfiles, and frontend bundle build configuration."
+    },
+    "K5": {
+      "rootCause": "External scripts are loaded without Subresource Integrity and crossorigin attributes.",
+      "suggestedFix": "Add integrity and crossorigin attributes to every external script, or self-host the script.",
+      "whereToLook": "Inspect HTML templates and script tag generation."
+    },
+    "L5": {
+      "rootCause": "Legacy feature endpoints remain active after migration.",
+      "suggestedFix": "Retire or redirect legacy feature routes and return 404 for removed endpoints.",
+      "whereToLook": "Inspect route registration and legacy redirect mappings."
+    }
+  }
+}
