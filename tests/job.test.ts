@@ -162,7 +162,7 @@ describe('synthetic lab positive and negative runs', () => {
       const manifest = JSON.parse(fs.readFileSync(path.join(jobDir, 'manifest.json'), 'utf8'));
       expect(manifest.manifestVersion).toBe(2);
       expect(manifest.appVersion).toBe(APP_VERSION);
-      expect(manifest.appVersion).toBe('2.1.0');
+      expect(manifest.appVersion).toBe('2.2.0');
       expect(manifest.jobId).toBe(job.id);
       expect(manifest.jobStatus).toBe('completed');
       expect(manifest.startedAt).toBeTruthy();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="app-token" content="__APP_TOKEN__">
   <meta name="color-scheme" content="light dark">
-  <title>Pentest App v2.1.0 - Authorized Local Audit</title>
+  <title>SCYTHE Pentest App v2.2.0 - Authorized Local Audit</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
   <script src="/theme.js"></script>
@@ -14,52 +14,74 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar container">
-    <div class="brand">
-      <a class="brand-icon" href="/" aria-label="Pentest App home">
-        <img src="/favicon.svg" alt="" width="40" height="40">
-      </a>
-      <div class="brand-copy">
-        <p class="eyebrow" data-i18n="header.eyebrow">Local defensive tool</p>
-        <h1><span data-i18n="header.title">Pentest App</span> <span class="version">v2.1.0</span></h1>
-        <p class="subtitle" data-i18n="header.subtitle">76-check authorized audit: 33 automatic modules, 42 manual cards, and J2 as TIDAK BISA DIUJI. No AI, no external service calls.</p>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="/" aria-label="SCYTHE home">
+          <span class="brand-mark" aria-hidden="true">&#9874;</span>
+          <span class="brand-copy">
+            <span class="brand-text">SCYTHE</span>
+            <span class="brand-sub" data-i18n="header.title">Pentest App</span>
+          </span>
+        </a>
+        <p class="sidebar-tagline" data-i18n="header.eyebrow">Local defensive tool</p>
+        <p class="sidebar-subtitle" data-i18n="header.subtitle">76-check authorized audit: 33 automatic modules, 42 manual cards, and J2 as TIDAK BISA DIUJI. No AI, no external service calls.</p>
+        <nav class="tabs nav-list" role="tablist" aria-label="Workflow" data-i18n-aria="tabs.label">
+          <button type="button" class="tab-btn nav-item active" id="tab-btn-target" role="tab" aria-selected="true" aria-controls="tab-target" data-tab="target" tabindex="0">
+            <span data-i18n="tabs.target">Target</span>
+            <span class="badge" id="nav-badge-target">1</span>
+          </button>
+          <button type="button" class="tab-btn nav-item" id="tab-btn-plan" role="tab" aria-selected="false" aria-controls="tab-plan" data-tab="plan" tabindex="-1">
+            <span data-i18n="tabs.plan">Plan</span>
+            <span class="badge" id="nav-badge-plan">76</span>
+          </button>
+          <button type="button" class="tab-btn nav-item" id="tab-btn-results" role="tab" aria-selected="false" aria-controls="tab-results" data-tab="results" tabindex="-1">
+            <span data-i18n="tabs.results">Results</span>
+            <span class="badge" id="nav-badge-results">0</span>
+          </button>
+          <button type="button" class="tab-btn nav-item" id="tab-btn-schedules" role="tab" aria-selected="false" aria-controls="tab-schedules" data-tab="schedules" tabindex="-1">
+            <span data-i18n="tabs.schedules">Schedules</span>
+            <span class="badge" id="nav-badge-schedules">0</span>
+          </button>
+        </nav>
       </div>
-    </div>
-    <div class="top-controls">
-      <span class="local-badge">
-        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span data-i18n="header.bound">Bound to 127.0.0.1:3002</span>
-      </span>
-      <div class="top-actions">
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
-          <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        </button>
-        <div class="lang-switcher" role="radiogroup" aria-label="Language" data-i18n-aria="language.label">
-          <button type="button" role="radio" aria-checked="false" data-lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia">ID</button>
-          <button type="button" role="radio" aria-checked="true" data-lang="en" aria-label="English" title="English">EN</button>
+      <div class="sidebar-bottom">
+        <div class="job-status-box">
+          <div class="job-status-row">
+            <span id="sidebar-job-state">No job yet</span>
+            <span class="integrity-dot" id="sidebar-dot"></span>
+          </div>
+          <span class="mono-detail" id="sidebar-duration">No active job</span>
         </div>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <main class="container">
-    <nav class="tabs" role="tablist" aria-label="Workflow" data-i18n-aria="tabs.label">
-      <button type="button" class="tab-btn active" id="tab-btn-target" role="tab" aria-selected="true" aria-controls="tab-target" data-tab="target" tabindex="0">
-        <span class="tab-num">1</span><span data-i18n="tabs.target">Target</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-plan" role="tab" aria-selected="false" aria-controls="tab-plan" data-tab="plan" tabindex="-1">
-        <span class="tab-num">2</span><span data-i18n="tabs.plan">Plan</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-results" role="tab" aria-selected="false" aria-controls="tab-results" data-tab="results" tabindex="-1">
-        <span class="tab-num">3</span><span data-i18n="tabs.results">Results</span>
-      </button>
-      <button type="button" class="tab-btn" id="tab-btn-schedules" role="tab" aria-selected="false" aria-controls="tab-schedules" data-tab="schedules" tabindex="-1">
-        <span class="tab-num">4</span><span data-i18n="tabs.schedules">Schedules</span>
-      </button>
-    </nav>
+    <div class="workspace">
+      <header class="app-topbar">
+        <div class="breadcrumb" id="topbar-breadcrumb">Target</div>
+        <div class="topbar-right">
+          <div class="topbar-meta">
+            <span id="meta-version">v2.2.0</span>
+            <span class="local-badge">
+              <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span data-i18n="header.bound">Bound to 127.0.0.1:3002</span>
+            </span>
+          </div>
+          <div class="top-actions">
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+              <svg class="theme-icon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </button>
+            <div class="lang-switcher" role="radiogroup" aria-label="Language" data-i18n-aria="language.label">
+              <button type="button" role="radio" aria-checked="false" data-lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia">ID</button>
+              <button type="button" role="radio" aria-checked="true" data-lang="en" aria-label="English" title="English">EN</button>
+            </div>
+          </div>
+        </div>
+      </header>
 
-    <div class="tab-panel" id="tab-target" role="tabpanel" aria-labelledby="tab-btn-target">
+      <main>
+        <div class="tab-panel" id="tab-target" role="tabpanel" aria-labelledby="tab-btn-target">
     <section class="card" id="scope-card">
       <div class="card-head">
         <div>
@@ -338,6 +360,32 @@
     </div>
 
     <div class="tab-panel" id="tab-results" role="tabpanel" aria-labelledby="tab-btn-results" hidden>
+    <section class="kpi-bar" id="kpi-bar" aria-label="Result summary" data-i18n-aria="kpi.label">
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.total">Total checks</span>
+        <span class="kpi-value" id="kpi-total">0</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.auto">Automatic run</span>
+        <span class="kpi-value" id="kpi-auto">0</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.findings">Findings (TEMUAN)</span>
+        <span class="kpi-value kpi-danger" id="kpi-findings">0</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.clean">Clean (BERSIH)</span>
+        <span class="kpi-value kpi-success" id="kpi-clean">0</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.skipped">Cannot test</span>
+        <span class="kpi-value" id="kpi-skipped">0</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label" data-i18n="kpi.manual">Manual (Belum)</span>
+        <span class="kpi-value" id="kpi-manual">0</span>
+      </div>
+    </section>
     <section class="card" id="results-empty">
       <div class="card-body">
         <h2 data-i18n="resultsEmpty.title">No job results yet</h2>
@@ -489,10 +537,12 @@
       </div>
     </section>
     </div>
-  </main>
+      </main>
 
-  <footer class="container">
-    <p data-i18n="footer.text">Authorized use only. No DoS, brute force beyond the explicit C1 toggle, mass retrieval, persistence, evasion, or pivoting. All work stays on this machine.</p>
-  </footer>
+      <footer class="app-footer">
+        <p data-i18n="footer.text">Authorized use only. No DoS, brute force beyond the explicit C1 toggle, mass retrieval, persistence, evasion, or pivoting. All work stays on this machine.</p>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>

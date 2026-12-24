@@ -1,4 +1,4 @@
-# pentest-app v2.1.0
+# pentest-app v2.2.0
 
 Local, authorized, deterministic pentest helper built with Bun and TypeScript. It has zero npm dependencies, makes no AI or external model calls, and binds the UI and API to `127.0.0.1` only.
 
@@ -8,8 +8,9 @@ Version 2 implements the full 76-check catalog:
 - 42 manual checks recorded by a human reviewer
 - 1 impossible check (`J2`) that stays `TIDAK BISA DIUJI` until F1 or F2 confirms a users-table dump
 
-It also includes the OrcaPod v1 additions (domain ownership proof, finding lifecycle, per-finding fix prompts), plus the 2.1.0 release features:
+It also includes the OrcaPod v1 additions (domain ownership proof, finding lifecycle, per-finding fix prompts), plus the 2.1.0 and 2.2.0 release features:
 
+- **SCYTHE shell (2.2.0):** a 240px sidebar with the SCYTHE brand and numeric badges, a topbar with breadcrumb and version metadata, and a KPI bar on the Results tab. All existing element IDs, handlers, CSP, and behavior are preserved. The prototype state switcher is not included in production.
 - **Four-tab UI:** Target, Plan (Rencana), Results (Hasil), and Schedules (Jadwal). The scope form lives on Target, the plan and explicit approval on Plan, job progress/coverage/manual checks/findings/artifacts on Results, and schedule management on Schedules. English and Indonesian labels are both available.
 - **Ed25519 signed evidence:** every manifest, schedule index, schedule metadata file, and schedule restart registry is signed with the active local key. A trust store keeps old public keys verifiable after rotation.
 - **Standalone verification bundle:** every job folder includes `verify-manifest.mjs`, `SHA256SUMS`, and `verification/` so a bundle can be verified without this app, this repository, or Bun installed.
@@ -329,6 +330,6 @@ Current limits:
 | `src/auditContext.ts`, `src/waf.ts` | Per-job audit context and WAF/challenge observation classification |
 | `catalog/` | Single check catalog, paths, dependency baseline, remediation guidance |
 | `lab/` | Synthetic vulnerable/hardened lab and self-signed TLS certificate |
-| `public/` | Four-tab local UI (Target, Plan, Results, Schedules), themes, i18n, favicon |
+| `public/` | SCYTHE-shell local UI with four tabs (Target, Plan, Results, Schedules), themes, i18n, favicon |
 | `tools/verify-manifest.mjs` | Standalone Node.js bundle verifier copied into each signed evidence bundle |
 | `tests/` | Catalog, scope, transport/SSRF, check modules, job flow, API, ownership, folder audit, headless browser, sealed accounts, scheduling, signing, standalone verification |

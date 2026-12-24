@@ -2,7 +2,7 @@
   'use strict';
 
   var en = {
-    meta: { title: 'Pentest App v2.1.0 - Authorized Local Audit' },
+    meta: { title: 'SCYTHE Pentest App v2.2.0 - Authorized Local Audit' },
     tabs: {
       label: 'Workflow tabs',
       target: 'Target',
@@ -18,6 +18,21 @@
     },
     theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
     language: { label: 'Language', indonesia: 'Bahasa Indonesia', english: 'English' },
+    sidebar: {
+      noJob: 'No job yet',
+      noJobDetail: 'No active job',
+      jobState: 'Job {status}',
+      duration: 'Duration {seconds}s - {made}/{max} requests',
+    },
+    kpi: {
+      label: 'Result summary',
+      total: 'Total checks',
+      auto: 'Automatic run',
+      findings: 'Findings (TEMUAN)',
+      clean: 'Clean (BERSIH)',
+      skipped: 'Cannot test',
+      manual: 'Manual (Belum)',
+    },
     scope: {
       title: '1. Scope and authorization',
       hint: 'Stage 0 validates these fields and builds a plan without sending requests or reading target files. Nothing runs until you approve the plan.',
@@ -227,7 +242,7 @@
   };
 
   var id = {
-    meta: { title: 'Aplikasi Pentest v2.1.0 - Audit Lokal Terotorisasi' },
+    meta: { title: 'SCYTHE Aplikasi Pentest v2.2.0 - Audit Lokal Terotorisasi' },
     tabs: {
       label: 'Tab alur kerja',
       target: 'Target',
@@ -243,6 +258,21 @@
     },
     theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
     language: { label: 'Bahasa', indonesia: 'Bahasa Indonesia', english: 'English' },
+    sidebar: {
+      noJob: 'Belum ada job',
+      noJobDetail: 'Tidak ada job aktif',
+      jobState: 'Job {status}',
+      duration: 'Durasi {seconds}s - {made}/{max} request',
+    },
+    kpi: {
+      label: 'Ringkasan hasil',
+      total: 'Total pemeriksaan',
+      auto: 'Otomatis berjalan',
+      findings: 'Temuan (TEMUAN)',
+      clean: 'Bersih (BERSIH)',
+      skipped: 'Tidak bisa diuji',
+      manual: 'Manual (Belum)',
+    },
     scope: {
       title: '1. Ruang lingkup dan otorisasi',
       hint: 'Tahap 0 memvalidasi field ini dan menyusun rencana tanpa mengirim request atau membaca file target. Tidak ada yang berjalan sebelum Anda menyetujui rencana.',

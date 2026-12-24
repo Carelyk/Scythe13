@@ -60,6 +60,104 @@ function switchTab(name) {
     button.setAttribute('aria-selected', active ? 'true' : 'false');
     button.setAttribute('tabindex', active ? '0' : '-1');
   }
+  updateBreadcrumb();
+}
+
+function updateBreadcrumb() {
+  const crumb = byId('topbar-breadcrumb');
+  if (!crumb) return;
+  const pieces = [t(`tabs.${currentTab}`)];
+  const jobId = currentJobId || (draftJob ? draftJob.id : null);
+  if (jobId) pieces.push(String(jobId));
+  const target =
+    (lastPayload && lastPayload.job && lastPayload.job.scope && lastPayload.job.scope.target) ||
+    (draftJob && draftJob.plan && draftJob.plan.target) ||
+    '';
+  if (target) pieces.push(String(target));
+  crumb.replaceChildren();
+  pieces.forEach((piece, index) => {
+    if (index > 0) crumb.appendChild(el('span', { class: 'crumb-sep', text: '•' }));
+    const tail = index > 0 && index === pieces.length - 1;
+    crumb.appendChild(el('span', { class: tail ? 'crumb-detail' : '', text: piece }));
+  });
+}
+
+function setBadgeValue(id, value) {
+  const node = byId(id);
+  if (node) node.textContent = String(value);
+}
+
+function updateNavBadges() {
+  const planTotal = draftJob && draftJob.plan && Array.isArray(draftJob.plan.checks) ? draftJob.plan.checks.length : 76;
+  const findingCount = lastPayload && Array.isArray(lastPayload.findings) ? lastPayload.findings.length : 0;
+  setBadgeValue('nav-badge-target', 1);
+  setBadgeValue('nav-badge-plan', planTotal);
+  setBadgeValue('nav-badge-results', findingCount);
+  setBadgeValue('nav-badge-schedules', schedules.length);
+}
+
+function setKpiValue(id, value) {
+  const node = byId(id);
+  if (node) node.textContent = String(value);
+}
+
+function resetKpis() {
+  for (const id of ['kpi-total', 'kpi-auto', 'kpi-findings', 'kpi-clean', 'kpi-skipped', 'kpi-manual']) {
+    setKpiValue(id, 0);
+  }
+}
+
+function updateKpis(payload) {
+  const rows = payload && Array.isArray(payload.coverage) ? payload.coverage : [];
+  const counts = { TEMUAN: 0, BERSIH: 0, 'TIDAK BISA DIUJI': 0, Belum: 0, auto: 0 };
+  for (const row of rows) {
+    if (row && Object.prototype.hasOwnProperty.call(counts, row.status)) counts[row.status] += 1;
+    if (row && row.source === 'auto') counts.auto += 1;
+  }
+  setKpiValue('kpi-total', rows.length);
+  setKpiValue('kpi-auto', counts.auto);
+  setKpiValue('kpi-findings', counts.TEMUAN);
+  setKpiValue('kpi-clean', counts.BERSIH);
+  setKpiValue('kpi-skipped', counts['TIDAK BISA DIUJI']);
+  setKpiValue('kpi-manual', counts.Belum);
+}
+
+function jobDurationSeconds(job) {
+  if (!job || !job.startedAt) return null;
+  const start = Date.parse(job.startedAt);
+  if (!Number.isFinite(start)) return null;
+  const end = job.finishedAt ? Date.parse(job.finishedAt) : Date.now();
+  if (!Number.isFinite(end)) return null;
+  return Math.max(0, (end - start) / 1000);
+}
+
+function updateSidebarStatus(payload) {
+  const stateNode = byId('sidebar-job-state');
+  const durationNode = byId('sidebar-duration');
+  const dot = byId('sidebar-dot');
+  if (!stateNode || !durationNode || !dot) return;
+  const job = payload && payload.job ? payload.job : null;
+  if (!job) {
+    stateNode.textContent = t('sidebar.noJob');
+    durationNode.textContent = t('sidebar.noJobDetail');
+    dot.className = 'integrity-dot';
+    return;
+  }
+  stateNode.textContent = t('sidebar.jobState', { status: statusLabel(job.status) });
+  const seconds = jobDurationSeconds(job);
+  if (seconds === null) {
+    durationNode.textContent = t('sidebar.noJobDetail');
+  } else {
+    durationNode.textContent = t('sidebar.duration', {
+      seconds: seconds.toFixed(1),
+      made: job.stats ? job.stats.requestsMade : 0,
+      max: job.scope && job.scope.rateLimit ? job.scope.rateLimit.maxRequests : 0,
+    });
+  }
+  dot.className = 'integrity-dot';
+  if (job.status === 'running') dot.classList.add('running');
+  else if (job.status === 'stopped') dot.classList.add('warning');
+  else if (job.status === 'failed') dot.classList.add('danger');
 }
 
 function readLanguage() {
@@ -255,6 +353,9 @@ function applyStaticTranslations() {
   updateLanguageSwitcher();
   updateThemeControl();
   updateBusyLabels();
+  updateBreadcrumb();
+  updateSidebarStatus(lastPayload);
+  updateNavBadges();
 }
 
 function rerenderTranslatedViews() {
@@ -523,6 +624,7 @@ function renderSchedules() {
   list.replaceChildren();
   if (schedules.length === 0) {
     list.appendChild(el('p', { class: 'hint', text: t('schedule.empty') }));
+    updateNavBadges();
     return;
   }
   for (const schedule of schedules) {
@@ -554,6 +656,7 @@ function renderSchedules() {
     }
     list.appendChild(item);
   }
+  updateNavBadges();
 }
 
 async function loadSchedules() {
@@ -629,6 +732,8 @@ function renderPlan(job) {
     byId('approve-btn').disabled = false;
     byId('discard-btn').disabled = false;
   }
+  updateNavBadges();
+  updateBreadcrumb();
 }
 
 function hideJobViews() {
@@ -645,6 +750,10 @@ function hideJobViews() {
     byId(id).hidden = true;
   }
   byId('results-empty').hidden = false;
+  resetKpis();
+  updateSidebarStatus(null);
+  updateNavBadges();
+  updateBreadcrumb();
 }
 
 function renderJob(payload) {
@@ -695,6 +804,10 @@ function renderJob(payload) {
     button.disabled = busy || !hasArtifacts;
   }
   byId('load-fix-prompts-btn').disabled = busy || !hasArtifacts;
+  updateKpis(payload);
+  updateSidebarStatus(payload);
+  updateNavBadges();
+  updateBreadcrumb();
 }
 
 function renderCategories(payload) {
@@ -1276,6 +1389,7 @@ function renderPayload(payload) {
   renderFixPromptsCard();
   renderCandidates(job);
   renderLogs(job);
+  updateNavBadges();
 }
 
 function stopPolling() {
@@ -1307,6 +1421,10 @@ async function pollCurrentJob() {
       currentJobId = null;
       lastPayload = null;
       sessionStorage.removeItem(JOB_KEY);
+      resetKpis();
+      updateSidebarStatus(null);
+      updateNavBadges();
+      updateBreadcrumb();
       setNoticeKey('errors.jobGone', undefined, true);
       return;
     }
@@ -1338,6 +1456,8 @@ function refreshControlState() {
     for (const button of document.querySelectorAll('[data-artifact]')) button.disabled = true;
     byId('load-fix-prompts-btn').disabled = true;
   }
+  updateNavBadges();
+  updateBreadcrumb();
 }
 
 function setBusy(value, mode) {
