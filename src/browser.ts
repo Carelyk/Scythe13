@@ -293,6 +293,7 @@ class CdpPage implements BrowserPage {
   private readonly lifecycleWaiters = new Set<() => void>();
   private readonly blocked: string[] = [];
   private readonly pendingRequests = new Map<string, PendingLoggedRequest>();
+  private readonly pausedRequests = new Set<string>();
   private readonly unsubscribe: () => void;
   private closed = false;
   private fatalError: Error | null = null;
@@ -327,6 +328,10 @@ class CdpPage implements BrowserPage {
   private setFatal(error: unknown): void {
     if (this.fatalError) return;
     this.fatalError = error instanceof Error ? error : new Error(String(error));
+    // Fail every paused request now. Requests still waiting for a rate-limit
+    // slot would otherwise stay paused until the browser tears down, and
+    // Chromium can release them to the network while closing.
+    this.failAllPausedRequests();
     this.notifyLifecycleWaiters();
   }
 
@@ -468,10 +473,17 @@ class CdpPage implements BrowserPage {
   }
 
   private async failPausedRequest(requestId: string): Promise<void> {
+    this.pausedRequests.delete(requestId);
     try {
       await this.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, this.evaluationTimeoutMs);
     } catch {
       // Ignore requests that already ended.
+    }
+  }
+
+  private failAllPausedRequests(): void {
+    for (const requestId of Array.from(this.pausedRequests)) {
+      void this.failPausedRequest(requestId);
     }
   }
 
@@ -480,12 +492,14 @@ class CdpPage implements BrowserPage {
     const requestUrl = typeof params.request?.url === 'string' ? params.request.url : '';
     const method = typeof params.request?.method === 'string' ? params.request.method : 'GET';
     if (!requestId) return;
+    this.pausedRequests.add(requestId);
     if (this.fatalError) {
       await this.failPausedRequest(requestId);
       return;
     }
     const policy = this.requestPolicy(requestUrl, method);
     if (policy.inline) {
+      this.pausedRequests.delete(requestId);
       if (policy.allowed) {
         try {
           await this.send('Fetch.continueRequest', { requestId }, this.evaluationTimeoutMs);
@@ -529,6 +543,7 @@ class CdpPage implements BrowserPage {
       const record: PendingLoggedRequest = { handle, startedAt: Date.now(), keys, finished: false };
       for (const key of keys) this.pendingRequests.set(key, record);
     }
+    this.pausedRequests.delete(requestId);
     try {
       await this.send('Fetch.continueRequest', { requestId }, this.evaluationTimeoutMs);
     } catch {
@@ -687,6 +702,7 @@ class CdpPage implements BrowserPage {
 
   detach(): void {
     this.closed = true;
+    this.failAllPausedRequests();
     this.unsubscribe();
     this.failWaiters();
   }
